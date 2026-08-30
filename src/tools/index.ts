@@ -7,6 +7,8 @@ import type {
 import AI from "../core/openai.js";
 import { listDirectory } from "./file/listDirectory.js";
 import { generateImage } from "./file/generateImage.js";
+import { fileSearch as fileSearchTool } from "./search/fileSearch.js";
+import { textSearch as textSearchTool } from "./search/textSearch.js";
 import { fileSearch } from "./builtin/fileSearch.js";
 import { toolSearch } from "./builtin/toolSearch.js";
 import { webSearch } from "./builtin/webSearch.js";
@@ -82,7 +84,7 @@ namespaces.push({
   type: "namespace",
   name: "search",
   description: "",
-  tools: [],
+  tools: AI.normalizeTools([fileSearchTool, textSearchTool]),
 });
 /* ----------------------------------- Web ---------------------------------- */
 namespaces.push({
