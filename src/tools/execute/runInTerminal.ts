@@ -40,7 +40,7 @@ export const runInTerminal: CustomTool<Arguments> = {
           "Optional timeout in milliseconds for sync execution. Ignored in async mode.",
       },
     },
-    required: ["command"],
+    required: ["command", "workingDirectory", "mode", "timeoutMs"],
     additionalProperties: false,
   },
 

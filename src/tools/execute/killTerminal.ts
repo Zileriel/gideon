@@ -19,14 +19,15 @@ export const killTerminal: CustomTool<Arguments> = {
     properties: {
       terminalId: {
         type: "string",
-        description: "The terminal session ID returned by run_in_terminal in async mode.",
+        description:
+          "The terminal session ID returned by run_in_terminal in async mode.",
       },
       force: {
         type: ["boolean", "null"],
         description: "If true, force-kill the process tree. Defaults to false.",
       },
     },
-    required: ["terminalId"],
+    required: ["terminalId", "force"],
     additionalProperties: false,
   },
 

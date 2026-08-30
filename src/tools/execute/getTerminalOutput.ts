@@ -19,7 +19,8 @@ export const getTerminalOutput: CustomTool<Arguments> = {
     properties: {
       terminalId: {
         type: "string",
-        description: "The terminal session ID returned by run_in_terminal in async mode.",
+        description:
+          "The terminal session ID returned by run_in_terminal in async mode.",
       },
       maxChars: {
         type: ["integer", "null"],
@@ -27,7 +28,7 @@ export const getTerminalOutput: CustomTool<Arguments> = {
           "Maximum number of characters to read. Defaults to 20000. Higher values are truncated by the session buffer.",
       },
     },
-    required: ["terminalId"],
+    required: ["terminalId", "maxChars"],
     additionalProperties: false,
   },
 

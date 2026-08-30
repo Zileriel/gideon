@@ -157,8 +157,6 @@ export function createSession(command: string, cwd?: string): TerminalSummary {
   });
 
   child.on("exit", (code, signal) => {
-    // killSession() sets status to "killed" before actually killing the
-    // process; don't let this handler overwrite that with "exited".
     if (session.status !== "killed" && session.status !== "error") {
       session.status = "exited";
     }
@@ -233,7 +231,12 @@ export async function runCommandSync(
     });
 
     child.once("error", (err) => {
-      finish("error", null, null, `${stdout}${stderr}\n[terminal error] ${err.message}\n`);
+      finish(
+        "error",
+        null,
+        null,
+        `${stdout}${stderr}\n[terminal error] ${err.message}\n`,
+      );
     });
 
     child.once("exit", (code, signal) => {
