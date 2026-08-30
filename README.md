@@ -116,3 +116,18 @@ console.log("\nFinal response:\n", result);
 - response.audio.done
 - response.audio.transcript.delta
 - response.audio.transcript.done
+
+## Backlog
+
+- [ ] Implement sessions & message history
+- [ ] Implement memories
+- [ ] Add TTS and STT tools
+- [ ] Implement security layer
+- [ ] Implement mail and calendar integrations
+- [ ] Implement task scheduler
+- [ ] Implement windows notification integration
+- [ ] Implement realtime mode with wake word.
+- [ ] Connect invoice generator tool
+- [ ] Implement file attachments
+- [ ] Implement stream cancellation and message queuing
+- [ ] Implement Commands system.
