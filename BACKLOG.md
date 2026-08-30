@@ -1,0 +1,21 @@
+# BACKLOG
+
+- [ ] Gideon should run on stream-only mode, it's 3rd party application choice whether to subscribe to the emitted events or read the final output.
+- [ ] Implement conversation history per session
+- [ ] Implement sessions per device
+- [ ] Implement memories per device
+- [ ] Seperate AI tools from tools exposed by gideon system to external applications
+- [ ] Add TTS and STT tools
+- [ ] Prefer OOP programming principles
+- [ ] Implement security layer
+- [ ] Implement mail and calendar integrations
+- [ ] Implement task scheduler
+- [ ] Implement windows notification integration
+- [ ] Implement realtime mode with wake word.
+- [ ] Connect invoice generator tool
+- [ ] Implement ability to define/create new sub-agents (Name, description, model, instructions, tools, context)
+- [ ] Implement dynamic models and other configurations (temperature, etc.)
+- [ ] Implement file attachments
+- [ ] Remove the different modes (Ask, Agent, Imagine)
+- [ ] Implement stream cancellation and message queuing
+- [ ] Implement Commands system.
