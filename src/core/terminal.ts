@@ -172,6 +172,81 @@ export function createSession(command: string, cwd?: string): TerminalSummary {
   return toSummary(session);
 }
 
+export async function runCommandSync(
+  command: string,
+  cwd?: string,
+  timeoutMs = 60_000,
+): Promise<{
+  stdout: string;
+  stderr: string;
+  output: string;
+  exitCode: number | null;
+  signal: NodeJS.Signals | null;
+  status: "exited" | "killed" | "error";
+  timedOut: boolean;
+}> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, {
+      cwd: cwd ?? undefined,
+      shell: true,
+      stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: false,
+    });
+
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    let settled = false;
+
+    const finish = (
+      nextStatus: "exited" | "killed" | "error",
+      nextExitCode: number | null,
+      nextSignal: NodeJS.Signals | null,
+      nextOutput: string,
+    ) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({
+        stdout,
+        stderr,
+        output: nextOutput,
+        exitCode: nextExitCode,
+        signal: nextSignal,
+        status: nextStatus,
+        timedOut,
+      });
+    };
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill(process.platform === "win32" ? "SIGTERM" : "SIGTERM");
+      finish("killed", null, "SIGTERM", `${stdout}${stderr}`);
+    }, timeoutMs);
+
+    child.stdout?.on("data", (data: Buffer) => {
+      stdout += data.toString("utf8");
+    });
+
+    child.stderr?.on("data", (data: Buffer) => {
+      stderr += data.toString("utf8");
+    });
+
+    child.once("error", (err) => {
+      finish("error", null, null, `${stdout}${stderr}\n[terminal error] ${err.message}\n`);
+    });
+
+    child.once("exit", (code, signal) => {
+      const output = `${stdout}${stderr}`;
+      if (timedOut) {
+        finish("killed", code ?? null, signal, output);
+        return;
+      }
+      finish("exited", code, signal, output);
+    });
+  });
+}
+
 export function getSummary(id: string): TerminalSummary {
   return toSummary(requireSession(id));
 }

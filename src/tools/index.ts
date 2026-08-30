@@ -10,6 +10,10 @@ import { generateImage } from "./file/generateImage.js";
 import { fileSearch } from "./builtin/fileSearch.js";
 import { toolSearch } from "./builtin/toolSearch.js";
 import { webSearch } from "./builtin/webSearch.js";
+import { runInTerminal } from "./execute/runInTerminal.js";
+import { getTerminalOutput } from "./execute/getTerminalOutput.js";
+import { sendToTerminal } from "./execute/sendToTerminal.js";
+import { killTerminal } from "./execute/killTerminal.js";
 
 /**
  * TODO:
@@ -52,7 +56,12 @@ namespaces.push({
   type: "namespace",
   name: "execute",
   description: "",
-  tools: [],
+  tools: AI.normalizeTools([
+    runInTerminal,
+    getTerminalOutput,
+    sendToTerminal,
+    killTerminal,
+  ]),
 });
 /* ---------------------------------- File ---------------------------------- */
 namespaces.push({

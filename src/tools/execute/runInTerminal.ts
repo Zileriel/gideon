@@ -1,20 +1,19 @@
 import { stat } from "fs/promises";
 import type { CustomTool } from "../../types/tool.js";
-import { createSession } from "../../core/terminal.js";
+import { createSession, runCommandSync } from "../../core/terminal.js";
 
 type Arguments = {
   command: string;
-  workingDirectory?: string;
+  workingDirectory?: string | null;
+  mode?: "sync" | "async" | null;
+  timeoutMs?: number | null;
 };
 
 export const runInTerminal: CustomTool<Arguments> = {
   type: "function",
   name: "run_in_terminal",
   description:
-    "Execute a command in a new terminal session and return immediately with a terminal ID. " +
-    "The command keeps running in the background — it does not block and its output is not returned here. " +
-    "Use get_terminal_output to read what it produces, send_to_terminal to send it input, " +
-    "and kill_terminal to stop it.",
+    "Run a shell command either synchronously or asynchronously. In sync mode, it waits for completion and returns the output plus exit code. In async mode, it starts a background terminal and returns a terminal ID for later output/input control.",
 
   strict: true,
 
@@ -30,12 +29,22 @@ export const runInTerminal: CustomTool<Arguments> = {
         description:
           "Optional absolute working directory to run the command in.",
       },
+      mode: {
+        type: ["string", "null"],
+        description:
+          "Whether to run the command synchronously ('sync') or asynchronously ('async'). Defaults to 'sync' for short commands and 'async' for long-running tasks.",
+      },
+      timeoutMs: {
+        type: ["integer", "null"],
+        description:
+          "Optional timeout in milliseconds for sync execution. Ignored in async mode.",
+      },
     },
-    required: ["command", "workingDirectory"],
+    required: ["command"],
     additionalProperties: false,
   },
 
-  async execute({ command, workingDirectory }) {
+  async execute({ command, workingDirectory, mode, timeoutMs }) {
     const trimmedCommand = command.trim();
 
     if (!trimmedCommand) {
@@ -60,11 +69,40 @@ export const runInTerminal: CustomTool<Arguments> = {
     }
 
     try {
+      const effectiveMode = mode ?? "sync";
+
+      if (effectiveMode === "sync") {
+        const result = await runCommandSync(
+          trimmedCommand,
+          workingDirectory ?? undefined,
+          timeoutMs ?? 60_000,
+        );
+
+        return {
+          success: true,
+          data: result,
+        };
+      }
+
       const terminal = createSession(
         trimmedCommand,
         workingDirectory ?? undefined,
       );
-      return { success: true, terminal };
+
+      return {
+        success: true,
+        data: {
+          terminalId: terminal.id,
+          status: terminal.status,
+          exitCode: terminal.exitCode,
+          signal: terminal.signal,
+          pid: terminal.pid,
+          command: terminal.command,
+          cwd: terminal.cwd,
+          startedAt: terminal.startedAt,
+          finishedAt: terminal.finishedAt,
+        },
+      };
     } catch (error) {
       return {
         success: false,
