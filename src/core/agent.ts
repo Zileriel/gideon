@@ -42,7 +42,7 @@ export class Agent {
     return AI.sendRequest({
       ...options,
       model,
-      stream: false,
+      stream: true,
     });
   }
 
