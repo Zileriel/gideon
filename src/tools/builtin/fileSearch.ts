@@ -1,7 +1,8 @@
-import type { FileSearch } from "../../types/tool.js";
+import { fileSearchTool } from "@openai/agents";
+import { FILE_SEARCH_OPTIONS } from "../../config.js";
+import { systemFiles, userFiles } from "../../files/registry.js";
 
-//TODO: Load vector store ids
-export const fileSearch: FileSearch = {
-  type: "file_search",
-  vector_store_ids: [],
-};
+export default fileSearchTool(
+  [userFiles.id, systemFiles.id],
+  FILE_SEARCH_OPTIONS,
+) as any;

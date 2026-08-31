@@ -2,132 +2,91 @@
 
 Gideon - desktop AI assistant framework.
 
+## Installation
+
+Install Gideon from npm:
+
+```bash
+npm install gideon
+```
+
+### Environment
+
+Gideon requires an OpenAI API key to be available through the `OPENAI_API_KEY` environment variable.
+
+**Windows (PowerShell):**
+
+```powershell
+$env:OPENAI_API_KEY="your-api-key"
+```
+
+**Linux / macOS:**
+
+```bash
+export OPENAI_API_KEY="your-api-key"
+```
+
+### Run
+
+After setting the API key, you can run Gideon with Node.js:
+
+```bash
+npx gideon
+```
+
+Or use it from your own application:
+
+```typescript
+import { Gideon } from "gideon";
+
+const result = await Gideon.run("Hello, Gideon!");
+
+console.log(result);
+```
+
 ## Tools
 
-- **agent/**
-  - runSubAgent
-- **browser/**
-  - clickElement
-  - dragElement
-  - hoverElement
-  - handleDialog
-  - navigatePage
-  - openBrowserPage
-  - screenshotPage
-  - scrollPage
-  - typeInPage
-  - pressKey
-  - runPlaywrightCode
-- **other/**
-  - fileSearch
-  - toolSearch
-  - webSearch
-- **desktop/**
-  - keyboardPress
-  - keyboardType
-  - mouseClick
-  - mouseMove
+- **built-in/**
+  - code_interpreter
+  - file_search
+  - image_generation
+  - tool_search
+  - web_search
+- **terminal/**
+  - get_terminal_output
+  - kill_terminal
+  - run_in_terminal
+  - send_to_terminal
+- **computer_use/**
   - screenshot
-- **execute/**
-  - runInTerminal
-  - getTerminalOutput
-  - sendToTerminal
-  - killTerminal
-- **file/**
-  - readFile
-  - editFile
-  - createDirectory
-  - listDirectory
-  - copy
+  - click
+  - doubleClick
+  - scroll
+  - type
+  - wait
   - move
-  - viewImage
-  - generateImage
-- **process/**
-  - killProcess
-  - listProcesses
-  - startProcess
-- **search/**
-  - fileSearch
-  - textSearch
-
-## Usage API
-
-### Example 1: Simple await (non-streaming)
-
-```ts
-const result = await Gideon.run(options);
-console.log("Final result:", result);
-```
-
-### Example 2: Event-based streaming
-
-```ts
-const session = gideon.run({ ...options, stream: true });
-
-// Subscribe to events
-session.on("response.created", (e) => {
-  console.log("Gideon is typing...");
-});
-
-// Wait for completion
-const result = await session;
-console.log("\nFinal response:\n", result);
-```
-
-#### Events
-
-- response.created
-- response.in_progress
-- response.completed
-- response.failed
-- response.incomplete
-- response.output_item.added
-- response.output_item.done
-- response.content_part.added
-- response.content_part.done
-- response.output_text.delta
-- response.output_text.done
-- response.refusal.delta
-- response.refusal.done
-- response.function_call_arguments.delta
-- response.function_call_arguments.done
-- response.file_search_call.in_progress
-- response.file_search_call.searching
-- response.file_search_call.completed
-- response.web_search_call.in_progress
-- response.web_search_call.searching
-- response.web_search_call.completed
-- response.reasoning_summary_part.added
-- response.reasoning_summary_part.done
-- response.reasoning_summary_text.delta
-- response.reasoning_summary_text.done
-- response.reasoning_text.delta
-- response.reasoning_text.done
-- response.image_generation_call.completed
-- response.image_generation_call.generating
-- response.image_generation_call.in_progress
-- response.image_generation_call.partial_image
-- response.output_text.annotation.added
-- response.queued
-- response.custom_tool_call_input.delta
-- response.custom_tool_call_input.done
-- error
-- response.audio.delta
-- response.audio.done
-- response.audio.transcript.delta
-- response.audio.transcript.done
+  - keypress
+  - drag
+- **editor/**
+  - create_file
+  - update_file
+  - delete_file
+- **shell/**
+  - run_shell_command
 
 ## Backlog
 
-- [ ] Implement sessions & message history
+- [ ] Implement sessions
 - [ ] Implement memories
 - [ ] Add TTS and STT tools
-- [ ] Implement security layer
+- [x] Implement security layer
 - [ ] Implement mail and calendar integrations
 - [ ] Implement task scheduler
 - [ ] Implement windows notification integration
 - [ ] Implement realtime mode with wake word.
 - [ ] Connect invoice generator tool
-- [ ] Implement file attachments
-- [ ] Implement stream cancellation and message queuing
+- [x] Implement file attachments
+- [x] Implement stream cancellation and message queuing
 - [ ] Implement Commands system.
+- [ ] Add descriptions to tool arguments
+- [ ] Wire up the database

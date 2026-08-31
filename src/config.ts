@@ -1,6 +1,25 @@
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
 /* -------------------------------------------------------------------------- */
-export const IMAGE_GENERATION_MODEL = "gpt-image-2-2026-04-21";
-export const ROUTER_MODEL = "gpt-5-nano-2025-08-07";
-export const GIDEON_MODEL = "gpt-5.6-luna";
+
+export const OPENAI_DEFAULT_MODEL = "gpt-5.6-luna";
+export const IMAGE_GENERATION_MODEL = "gpt-image-2";
+export const ROUTER_MODEL = "gpt-5-nano";
+
+/* -------------------------------------------------------------------------- */
+/*                                Tool Options                                */
+/* -------------------------------------------------------------------------- */
+
+export const WEB_SEARCH_OPTIONS = { searchContextSize: "medium" } as const;
+export const FILE_SEARCH_OPTIONS = { maxNumResults: 3 } as const;
+export const IMAGE_GENERATION_OPTIONS = {
+  model: IMAGE_GENERATION_MODEL,
+  size: "1024x1024",
+} as const;
+
+/* -------------------------------------------------------------------------- */
+/*                                 Permissions                                */
+/* -------------------------------------------------------------------------- */
+
+export const EDITOR_NEEDS_APPROVAL = false;
+export const SHELL_NEEDS_APPROVAL = false;

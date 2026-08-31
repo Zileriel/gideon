@@ -1,5 +1,3 @@
-import type { ToolSearch } from "../../types/tool.js";
+import { toolSearchTool } from "@openai/agents";
 
-export const toolSearch: ToolSearch = {
-  type: "tool_search",
-};
+export default toolSearchTool() as any;

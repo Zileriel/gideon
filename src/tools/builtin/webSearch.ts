@@ -1,5 +1,4 @@
-import type { WebSearch } from "../../types/tool.js";
+import { webSearchTool } from "@openai/agents";
+import { WEB_SEARCH_OPTIONS } from "../../config.js";
 
-export const webSearch: WebSearch = {
-  type: "web_search",
-};
+export default webSearchTool(WEB_SEARCH_OPTIONS) as any;
