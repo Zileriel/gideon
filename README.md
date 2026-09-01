@@ -76,7 +76,7 @@ console.log(result);
 
 ## Backlog
 
-- [ ] Implement sessions
+- [ ] Implement sessions (OpenAIResponsesCompactionSession)
 - [ ] Implement memories
 - [ ] Add TTS and STT tools
 - [x] Implement security layer
@@ -90,3 +90,8 @@ console.log(result);
 - [ ] Implement Commands system.
 - [ ] Add descriptions to tool arguments
 - [ ] Wire up the database
+- [ ] Implement Figma MCP server tools
+- [ ] Add Figma instructions/skill file
+- [ ] Add Claude models using aisdk(anthropic("claude-sonnet-4-5"));
+- [ ] Add dedicated coder agent and delegate from gideon
+- [ ] Implement prompt caching and batch processing for cost optimizations
