@@ -8,6 +8,8 @@ import {
 } from "@openai/agents";
 import { tools } from "../tools/registry.js";
 import { GIDEON_INSTRUCTIONS } from "../instructions/GIDEON_INTRUCTIONS.js";
+import { Designer } from "./designer.js";
+import { Coder } from "./coder.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -20,7 +22,7 @@ export class Gideon {
     instructions: GIDEON_INSTRUCTIONS,
     model: OPENAI_DEFAULT_MODEL,
     tools,
-    handoffs: [],
+    handoffs: [Coder, Designer],
   });
 
   /* -------------------------------------------------------------------------- */

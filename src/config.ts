@@ -2,9 +2,13 @@
 /*                                   Models                                   */
 /* -------------------------------------------------------------------------- */
 
+/* --------------------------------- Openai --------------------------------- */
 export const OPENAI_DEFAULT_MODEL = "gpt-5.6-luna";
 export const IMAGE_GENERATION_MODEL = "gpt-image-2";
 export const ROUTER_MODEL = "gpt-5-nano";
+
+/* -------------------------------- Anthropic ------------------------------- */
+export const CLAUDE_DEFAULT_MODEL = "claude-sonnet-5";
 
 /* -------------------------------------------------------------------------- */
 /*                                Tool Options                                */
