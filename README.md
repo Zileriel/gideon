@@ -81,8 +81,8 @@ console.log(result);
 - [ ] Add TTS and STT tools
 - [x] Implement security layer
 - [ ] Implement mail and calendar integrations
-- [ ] Implement task scheduler
-- [ ] Implement windows notification integration
+- [ ] Implement task scheduler (needs db)
+- [x] Implement windows notification integration
 - [ ] Implement realtime mode with wake word.
 - [ ] Connect invoice generator tool
 - [x] Implement file attachments
@@ -93,6 +93,5 @@ console.log(result);
 - [x] Implement Design MCP server tools
 - [x] Add Claude models using aisdk(anthropic("claude-sonnet-4-5"));
 - [x] Add dedicated coder agent and delegate from gideon
-- [ ] Implement prompt caching and batch processing for cost optimizations
 - [ ] Take API key as input and save it in env
 - [ ] Add Coder and Designer instructions

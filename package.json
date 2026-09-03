@@ -33,12 +33,14 @@
     "@open-pencil/mcp": "^0.14.0",
     "@openai/agents": "^0.17.0",
     "@openai/agents-extensions": "^0.17.0",
+    "node-notifier": "^10.0.1",
     "openai": "^7.8.0",
     "screenshot-desktop": "^1.15.6",
     "zod": "^4.5.4"
   },
   "devDependencies": {
     "@types/node": "^26.4.0",
+    "@types/node-notifier": "^8.0.5",
     "@types/screenshot-desktop": "^1.15.0",
     "typescript": "^7.0.2"
   }
