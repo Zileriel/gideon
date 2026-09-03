@@ -8,8 +8,15 @@ export default tool({
     "Terminate a running terminal session. Returns its final summary and whether it was already finished.",
 
   parameters: z.object({
-    terminalId: z.string(),
-    force: z.boolean().optional(),
+    terminalId: z
+      .string()
+      .describe("The ID of the terminal session to terminate."),
+    force: z
+      .boolean()
+      .optional()
+      .describe(
+        "Whether to forcefully terminate the session. If omitted, uses the default termination behavior.",
+      ),
   }),
 
   async execute({ terminalId, force }) {

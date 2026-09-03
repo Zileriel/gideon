@@ -9,10 +9,25 @@ export default tool({
     "Run a shell command either synchronously or asynchronously. In sync mode, it waits for completion and returns the output plus exit code. In async mode, it starts a background terminal and returns a terminal ID for later output/input control.",
 
   parameters: z.object({
-    command: z.string(),
-    workingDirectory: z.string().optional(),
-    mode: z.enum(["sync", "async"]).optional(),
-    timeoutMs: z.int().optional(),
+    command: z.string().describe("The shell command to execute."),
+    workingDirectory: z
+      .string()
+      .optional()
+      .describe(
+        "The directory in which to run the command. If omitted, uses the default working directory.",
+      ),
+    mode: z
+      .enum(["sync", "async"])
+      .optional()
+      .describe(
+        "Whether to wait for the command to finish ('sync') or run it in the background ('async'). If omitted, uses the default mode.",
+      ),
+    timeoutMs: z
+      .int()
+      .optional()
+      .describe(
+        "The maximum time to wait for a synchronous command to complete, in milliseconds.",
+      ),
   }),
 
   async execute({ command, workingDirectory, mode, timeoutMs }) {

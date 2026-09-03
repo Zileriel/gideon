@@ -88,11 +88,11 @@ console.log(result);
 - [x] Implement file attachments
 - [x] Implement stream cancellation and message queuing
 - [ ] Implement Commands system.
-- [ ] Add descriptions to tool arguments
+- [x] Add descriptions to tool arguments
 - [ ] Wire up the database
 - [x] Implement Design MCP server tools
-- [ ] Add Claude models using aisdk(anthropic("claude-sonnet-4-5"));
-- [ ] Add dedicated coder agent and delegate from gideon
+- [x] Add Claude models using aisdk(anthropic("claude-sonnet-4-5"));
+- [x] Add dedicated coder agent and delegate from gideon
 - [ ] Implement prompt caching and batch processing for cost optimizations
 - [ ] Take API key as input and save it in env
 - [ ] Add Coder and Designer instructions

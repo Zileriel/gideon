@@ -7,7 +7,14 @@ export default tool({
   description:
     "Send text input to a running terminal session, for example interactive stdin or shell commands.",
 
-  parameters: z.object({ terminalId: z.string(), input: z.string() }),
+  parameters: z.object({
+    terminalId: z
+      .string()
+      .describe("The ID of the terminal session to send input to."),
+    input: z
+      .string()
+      .describe("The text to send to the terminal session as input."),
+  }),
 
   async execute({ terminalId, input }) {
     try {

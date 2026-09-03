@@ -8,8 +8,15 @@ export default tool({
     "Read output from a running or completed terminal session. Returns the latest buffered text and whether the output was truncated.",
 
   parameters: z.object({
-    terminalId: z.string(),
-    maxChars: z.int().optional(),
+    terminalId: z
+      .string()
+      .describe("The ID of the terminal session to read output from."),
+    maxChars: z
+      .int()
+      .optional()
+      .describe(
+        "The maximum number of characters to return. If omitted, uses the default output limit.",
+      ),
   }),
 
   execute({ terminalId, maxChars }) {
