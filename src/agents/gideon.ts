@@ -25,9 +25,25 @@ export class Gideon {
     handoffs: [Coder, Designer],
   });
 
+  static readonly commands = new Map<string, string>();
+
   /* -------------------------------------------------------------------------- */
   /*                                   Methods                                  */
   /* -------------------------------------------------------------------------- */
+
+  static registerCommand(name: string, prompt: string) {
+    const commandName = this.normalizeCommandName(name);
+
+    if (!commandName) {
+      throw new Error("Command name cannot be empty.");
+    }
+
+    if (!prompt.trim()) {
+      throw new Error(`Prompt for command '${commandName}' cannot be empty.`);
+    }
+
+    this.commands.set(commandName, prompt);
+  }
 
   static async run(prompt: string, options?: StreamRunOptions) {
     /* ---------------------------------- Setup --------------------------------- */
@@ -40,7 +56,8 @@ export class Gideon {
       signal: controller.signal,
     };
 
-    let stream = await run(this.agent, prompt, sessionOptions);
+    const resolvedPrompt = this.resolveCommand(prompt) ?? prompt;
+    let stream = await run(this.agent, resolvedPrompt, sessionOptions);
 
     let state = stream.state;
 
@@ -95,5 +112,38 @@ export class Gideon {
     options?: ConstructorParameters<typeof MemorySession>[0],
   ) {
     return new MemorySession(options);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                   Private                                  */
+  /* -------------------------------------------------------------------------- */
+  private static normalizeCommandName(name: string) {
+    return name.trim().replace(/^\/+/, "");
+  }
+
+  private static resolveCommand(input: string) {
+    const match = /^\/([^\s]+)(?:\s+([\s\S]*))?$/.exec(input.trim());
+
+    if (!match) {
+      return undefined;
+    }
+
+    const commandName = match[1];
+
+    if (commandName === undefined) {
+      return undefined;
+    }
+
+    const commandPrompt = this.commands.get(commandName);
+
+    if (commandPrompt === undefined) {
+      return undefined;
+    }
+
+    const argumentsPrompt = match[2]?.trim();
+
+    return argumentsPrompt
+      ? `${commandPrompt}\n\n${argumentsPrompt}`
+      : commandPrompt;
   }
 }

@@ -87,7 +87,7 @@ console.log(result);
 - [ ] Connect invoice generator tool
 - [x] Implement file attachments
 - [x] Implement stream cancellation and message queuing
-- [ ] Implement Commands system.
+- [x] Implement Commands system.
 - [x] Add descriptions to tool arguments
 - [ ] Wire up the database
 - [x] Implement Design MCP server tools
