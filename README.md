@@ -44,6 +44,72 @@ const result = await Gideon.run("Hello, Gideon!");
 console.log(result);
 ```
 
+## Sessions
+
+Sessions give Gideon conversation memory. They are stored in SQLite, so history
+survives restarts.
+
+```typescript
+import { Gideon } from "gideon";
+
+const session = Gideon.createSession({ title: "Inbox triage" });
+
+await Gideon.run("Summarise my inbox", { session });
+await Gideon.run("Now draft a reply to the first one", { session });
+```
+
+Reattach later using the session id:
+
+```typescript
+const session = Gideon.resumeSession(id);
+```
+
+Untitled sessions are labelled automatically from the first prompt.
+
+### Managing sessions
+
+```typescript
+Gideon.listSessions({ limit: 20 });
+Gideon.renameSession(id, "New title");
+Gideon.deleteSession(id);
+```
+
+### Compaction
+
+Long conversations can be summarised server-side through
+`OpenAIResponsesCompactionSession` instead of growing without bound:
+
+```typescript
+const session = Gideon.createSession({ compaction: true });
+```
+
+## Database
+
+Gideon uses SQLite through Node's built-in `node:sqlite` module, so there is no
+native dependency to compile. The database file defaults to
+`~/.gideon/gideon.db` and is created on first use, along with any missing
+parent directories.
+
+Override the location with `GIDEON_DB_PATH`, or set it to `:memory:` for an
+ephemeral store:
+
+```bash
+GIDEON_DB_PATH=./gideon.db npx gideon
+```
+
+Migrations live in [src/db/migrations/](src/db/migrations/) and run
+automatically when the connection is opened. To change the schema, add a new
+migration and register it in
+[src/db/migrations/registry.ts](src/db/migrations/registry.ts) — never edit a
+migration that has already shipped, or databases in the field will drift from
+fresh installs.
+
+## Tests
+
+```bash
+npm test
+```
+
 ## Tools
 
 - **built-in/**
@@ -76,23 +142,23 @@ console.log(result);
 
 ## Backlog
 
-- [ ] Implement sessions (OpenAIResponsesCompactionSession)
 - [ ] Implement memories
 - [ ] Add TTS and STT tools
-- [x] Implement security layer
-- [ ] Implement mail and calendar integrations
-- [ ] Implement task scheduler (needs db)
-- [x] Implement windows notification integration
-- [ ] Implement realtime mode with wake word.
+- [ ] Implement task scheduler
 - [ ] Connect invoice generator tool
+- [ ] Implement mail and calendar integrations
+- [ ] Take API key as input and save it in env
+- [ ] Implement realtime mode with wake word.
+- [x] Wire up the database
+- [x] Implement sessions (OpenAIResponsesCompactionSession)
+- [x] Implement security layer
+- [x] Implement windows notification integration
 - [x] Implement file attachments
 - [x] Implement stream cancellation and message queuing
 - [x] Implement Commands system.
 - [x] Add descriptions to tool arguments
-- [ ] Wire up the database
 - [x] Implement Design MCP server tools
 - [x] Add Claude models using aisdk(anthropic("claude-sonnet-4-5"));
 - [x] Add dedicated coder agent and delegate from gideon
-- [ ] Take API key as input and save it in env
-- [ ] Add Coder and Designer instructions
+- [x] Add Coder and Designer instructions
 - [x] Add prompt caching

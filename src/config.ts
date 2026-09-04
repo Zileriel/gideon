@@ -1,3 +1,6 @@
+import os from "node:os";
+import path from "node:path";
+
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
 /* -------------------------------------------------------------------------- */
@@ -27,3 +30,16 @@ export const IMAGE_GENERATION_OPTIONS = {
 
 export const EDITOR_NEEDS_APPROVAL = false;
 export const SHELL_NEEDS_APPROVAL = false;
+
+/* -------------------------------------------------------------------------- */
+/*                                  Database                                  */
+/* -------------------------------------------------------------------------- */
+
+export const DATABASE_PATH =
+  process.env.GIDEON_DB_PATH ?? path.join(os.homedir(), ".gideon", "gideon.db");
+
+/* -------------------------------------------------------------------------- */
+/*                                  Sessions                                  */
+/* -------------------------------------------------------------------------- */
+
+export const SESSION_TITLE_MAX_LENGTH = 60;

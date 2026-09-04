@@ -1,7 +1,6 @@
 import { OPENAI_DEFAULT_MODEL } from "../config.js";
 import {
   Agent,
-  MemorySession,
   run,
   RunToolApprovalItem,
   type StreamRunOptions,
@@ -10,6 +9,11 @@ import { tools } from "../tools/registry.js";
 import { GIDEON_INSTRUCTIONS } from "../instructions/GIDEON_INTRUCTIONS.js";
 import { Designer } from "./designer.js";
 import { Coder } from "./coder.js";
+import {
+  SessionStore,
+  type CreateSessionOptions,
+} from "../sessions/registry.js";
+import type { ListSessionsOptions } from "../types/session.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -57,6 +61,14 @@ export class Gideon {
     };
 
     const resolvedPrompt = this.resolveCommand(prompt) ?? prompt;
+
+    if (sessionOptions.session) {
+      SessionStore.autoTitle(
+        await sessionOptions.session.getSessionId(),
+        resolvedPrompt,
+      );
+    }
+
     let stream = await run(this.agent, resolvedPrompt, sessionOptions);
 
     let state = stream.state;
@@ -108,10 +120,28 @@ export class Gideon {
     };
   }
 
-  static createSession(
-    options?: ConstructorParameters<typeof MemorySession>[0],
-  ) {
-    return new MemorySession(options);
+  /* -------------------------------------------------------------------------- */
+  /*                                  Sessions                                  */
+  /* -------------------------------------------------------------------------- */
+
+  static createSession(options?: CreateSessionOptions) {
+    return SessionStore.create(options);
+  }
+
+  static resumeSession(sessionId: string, options?: CreateSessionOptions) {
+    return SessionStore.resume(sessionId, options);
+  }
+
+  static listSessions(options?: ListSessionsOptions) {
+    return SessionStore.list(options);
+  }
+
+  static deleteSession(sessionId: string) {
+    return SessionStore.delete(sessionId);
+  }
+
+  static renameSession(sessionId: string, title: string | null) {
+    SessionStore.rename(sessionId, title);
   }
 
   /* -------------------------------------------------------------------------- */
