@@ -10,5 +10,14 @@ export const Coder = new Agent({
   name: "Coder",
   instructions: CODER_INSTRUCTIONS,
   model: claude,
+  modelSettings: {
+    providerData: {
+      anthropic: {
+        cacheControl: {
+          type: "ephemeral",
+        },
+      },
+    },
+  },
   tools,
 });

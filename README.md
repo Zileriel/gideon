@@ -95,3 +95,4 @@ console.log(result);
 - [x] Add dedicated coder agent and delegate from gideon
 - [ ] Take API key as input and save it in env
 - [ ] Add Coder and Designer instructions
+- [x] Add prompt caching
