@@ -40,3 +40,14 @@ export const tools = [
   // Namespaces
   ...terminalNamespace,
 ];
+
+/* -------------------------------------------------------------------------- */
+/*                                   Utility                                  */
+/* -------------------------------------------------------------------------- */
+
+export const toolMap = new Map<string, (typeof tools)[number]>();
+tools.forEach((tool) => toolMap.set(tool.name, tool));
+
+export function getToolsByNames(names: string[]): (typeof tools)[number][] {
+  return tools.filter((tool) => names.includes(tool.name));
+}
