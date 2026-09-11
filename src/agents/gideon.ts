@@ -14,6 +14,9 @@ import {
   type CreateSessionOptions,
 } from "../sessions/registry.js";
 import type { ListSessionsOptions } from "../types/session.js";
+import OpenAI from "../integrations/openai.js";
+import speaker from "@audio/speaker";
+import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -29,7 +32,16 @@ export class Gideon {
     handoffs: [Coder, Designer],
   });
 
+  static readonly realtime = new RealtimeAgent({
+    name: "Gideon",
+    instructions: GIDEON_INSTRUCTIONS,
+    tools,
+  });
+
   static readonly commands = new Map<string, string>();
+
+  private static audioQueue: Buffer[] = [];
+  private static isPlayingAudio = false;
 
   /* -------------------------------------------------------------------------- */
   /*                                   Methods                                  */
@@ -57,6 +69,7 @@ export class Gideon {
     const sessionOptions: StreamRunOptions = {
       ...options,
       stream: true,
+      maxTurns: 50,
       signal: controller.signal,
     };
 
@@ -120,6 +133,15 @@ export class Gideon {
     };
   }
 
+  static async connect() {
+    const session = new RealtimeSession(this.realtime, {
+      model: "gpt-realtime-2.1-mini",
+      transport: "websocket",
+    });
+
+    return session;
+  }
+
   /* -------------------------------------------------------------------------- */
   /*                                  Sessions                                  */
   /* -------------------------------------------------------------------------- */
@@ -145,8 +167,74 @@ export class Gideon {
   }
 
   /* -------------------------------------------------------------------------- */
+  /*                                     TTS                                    */
+  /* -------------------------------------------------------------------------- */
+  static async speak(text: string, voice = "alloy") {
+    const response = await OpenAI.audio.speech.create({
+      model: "gpt-4o-mini-tts",
+      voice,
+      input: text,
+      response_format: "mp3",
+    });
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    return buffer;
+  }
+
+  static readonly play = speaker({
+    sampleRate: 24000,
+    channels: 1,
+    bitDepth: 16,
+
+    bufferSize: 1024,
+  });
+
+  static queueAudio(buffer: Buffer) {
+    this.audioQueue.push(buffer);
+
+    if (!this.isPlayingAudio) {
+      this.processAudioQueue();
+    }
+  }
+
+  static async waitForAudio() {
+    while (this.isPlayingAudio || this.audioQueue.length > 0) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+
+    await new Promise<void>((resolve) => {
+      this.play.flush(resolve);
+    });
+  }
+
+  /* -------------------------------------------------------------------------- */
   /*                                   Private                                  */
   /* -------------------------------------------------------------------------- */
+
+  private static async processAudioQueue() {
+    this.isPlayingAudio = true;
+
+    try {
+      while (this.audioQueue.length > 0) {
+        const chunk = this.audioQueue.shift();
+
+        if (!chunk) continue;
+
+        await new Promise<void>((resolve, reject) => {
+          this.play(chunk, (error?) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve();
+            }
+          });
+        });
+      }
+    } finally {
+      this.isPlayingAudio = false;
+    }
+  }
+
   private static normalizeCommandName(name: string) {
     return name.trim().replace(/^\/+/, "");
   }

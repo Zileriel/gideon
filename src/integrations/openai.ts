@@ -25,6 +25,10 @@ export default class OpenAI {
     return this.client.vectorStores;
   }
 
+  static get audio() {
+    return this.client.audio;
+  }
+
   /* -------------------------------------------------------------------------- */
   /*                                   Methods                                  */
   /* -------------------------------------------------------------------------- */

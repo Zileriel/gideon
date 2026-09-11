@@ -15,6 +15,8 @@ const { Database } = await import("../dist/db/client.js");
 const { Sessions } = await import("../dist/db/repositories/sessions.js");
 const { SqliteSession } = await import("../dist/sessions/sqliteSession.js");
 const { SessionStore } = await import("../dist/sessions/registry.js");
+const { Microphone } = await import("../dist/integrations/microphone.js");
+const { Typewriter } = await import("../dist/integrations/typewritter.js");
 
 const message = (text, role = "user") => ({
   type: "message",
@@ -26,6 +28,24 @@ const message = (text, role = "user") => ({
 test.after(() => {
   Database.close();
   fs.rmSync(workspace, { recursive: true, force: true });
+});
+
+test("microphone samples are normalized into an ArrayBuffer for realtime transport", () => {
+  const source = Buffer.from([0, 1, 2, 3]);
+  const target = Microphone.toArrayBuffer(source);
+
+  assert.equal(target.byteLength, source.byteLength);
+  assert.deepEqual(Buffer.from(target), source);
+});
+
+test("typewriter cancel clears the queued text and stops the runner", async () => {
+  const writer = new Typewriter(1);
+
+  writer.write("hello");
+  writer.cancel();
+
+  assert.equal(writer.queue.length, 0);
+  assert.equal(writer.isTyping, false);
 });
 
 /* -------------------------------------------------------------------------- */
@@ -239,6 +259,21 @@ test("an empty operation id is rejected", async () => {
     }),
     /non-empty string/,
   );
+});
+
+test("the CLI text normalizer converts streamed Buffer chunks into UTF-8 text", async () => {
+  const { normalizeTextChunk } = await import("../dist/index.js");
+  assert.equal(normalizeTextChunk(Buffer.from("Hi")), "Hi");
+});
+
+test("the CLI text normalizer removes embedded transcript line breaks", async () => {
+  const { normalizeTextChunk } = await import("../dist/index.js");
+  assert.equal(normalizeTextChunk("Hey the\nre!"), "Hey the re!");
+});
+
+test("the CLI text normalizer removes embedded transcript line breaks", async () => {
+  const { normalizeTextChunk } = await import("../dist/index.js");
+  assert.equal(normalizeTextChunk("Hey the\nre!"), "Hey the re!");
 });
 
 /* -------------------------------------------------------------------------- */

@@ -26,11 +26,11 @@ import { terminalNamespace } from "./namespaces/registry.js";
 
 export const tools = [
   // Built-in
-  codeInterpreter,
+  //codeInterpreter,
   fileSearch,
   imageGeneration,
   webSearch,
-  toolSearch,
+  //toolSearch,
 
   // Other
   computer,

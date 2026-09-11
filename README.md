@@ -143,12 +143,13 @@ npm test
 ## Backlog
 
 - [ ] Implement memories
-- [ ] Add TTS and STT tools
+- [x] Add TTS and STT tools
 - [ ] Implement task scheduler
 - [ ] Connect invoice generator tool
 - [ ] Implement mail and calendar integrations
 - [ ] Take API key as input and save it in env
-- [ ] Implement realtime mode with wake word.
+- [x] Implement console application wrapper arround gideon
+- [x] Implement realtime mode with wake word.
 - [x] Wire up the database
 - [x] Implement sessions (OpenAIResponsesCompactionSession)
 - [x] Implement security layer

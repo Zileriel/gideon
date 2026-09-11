@@ -1,0 +1,32 @@
+npm notice run gideon-agent@1.3.0 test
+npm notice run tsc && node --test "tests/**/*.test.js"
+Γ£ö naudiodon can be imported and exposes the native AudioIO class (11.4243ms)
+Γ£ö microphone samples are normalized into an ArrayBuffer for realtime transport (1.7857ms)
+Γ£ö migrations create the schema and are recorded once (9.3049ms)
+Γ£ö nested transactions roll back to a savepoint without losing the outer work (1.0822ms)
+Γ£ö deleting a session cascades to its items (0.3944ms)
+Γ£ö history round-trips through SQLite (0.6984ms)
+Γ£ö history survives reopening the session by id (0.4374ms)
+Γ£ö initialItems seed a new session but never duplicate on resume (0.313ms)
+Γ£ö popItem removes the newest item and clearSession empties history (0.6109ms)
+Γ£ö getSessionId is stable and matches the stored row (0.2538ms)
+Γ£ö append transactions are idempotent per operation id (0.68ms)
+Γ£ö reusing an operation id with a different transaction is rejected (0.6391ms)
+Γ£ö replace_suffix swaps a matching tail (0.7292ms)
+Γ£ö replace_suffix leaves history untouched when the precondition fails (0.4788ms)
+Γ£ö an empty operation id is rejected (0.1931ms)
+
+   ΓûêΓûêΓûêΓûêΓûêΓûêΓòù ΓûêΓûêΓòùΓûêΓûêΓûêΓûêΓûêΓûêΓòù ΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓòù ΓûêΓûêΓûêΓûêΓûêΓûêΓòù ΓûêΓûêΓûêΓòù   ΓûêΓûêΓòù  
+  ΓûêΓûêΓòöΓòÉΓòÉΓòÉΓòÉΓò¥ ΓûêΓûêΓòæΓûêΓûêΓòöΓòÉΓòÉΓûêΓûêΓòùΓûêΓûêΓòöΓòÉΓòÉΓòÉΓòÉΓò¥ΓûêΓûêΓòöΓòÉΓòÉΓòÉΓûêΓûêΓòùΓûêΓûêΓûêΓûêΓòù  ΓûêΓûêΓòæ  
+  ΓûêΓûêΓòæ  ΓûêΓûêΓûêΓòùΓûêΓûêΓòæΓûêΓûêΓòæ  ΓûêΓûêΓòæΓûêΓûêΓûêΓûêΓûêΓòù  ΓûêΓûêΓòæ   ΓûêΓûêΓòæΓûêΓûêΓòöΓûêΓûêΓòù ΓûêΓûêΓòæ   
+  ΓûêΓûêΓòæ   ΓûêΓûêΓòæΓûêΓûêΓòæΓûêΓûêΓòæ  ΓûêΓûêΓòæΓûêΓûêΓòöΓòÉΓòÉΓò¥  ΓûêΓûêΓòæ   ΓûêΓûêΓòæΓûêΓûêΓòæΓòÜΓûêΓûêΓòùΓûêΓûêΓòæ   
+  ΓòÜΓûêΓûêΓûêΓûêΓûêΓûêΓòöΓò¥ΓûêΓûêΓòæΓûêΓûêΓûêΓûêΓûêΓûêΓòöΓò¥ΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓòùΓòÜΓûêΓûêΓûêΓûêΓûêΓûêΓòöΓò¥ΓûêΓûêΓòæ ΓòÜΓûêΓûêΓûêΓûêΓòæ  
+   ΓòÜΓòÉΓòÉΓòÉΓòÉΓòÉΓò¥ ΓòÜΓòÉΓò¥ΓòÜΓòÉΓòÉΓòÉΓòÉΓòÉΓò¥ ΓòÜΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓò¥ ΓòÜΓòÉΓòÉΓòÉΓòÉΓòÉΓò¥ ΓòÜΓòÉΓò¥  ΓòÜΓòÉΓòÉΓòÉΓò¥  
+                 AI Desktop Agent
+
+
+
+Commands:
+  1. settings -  Open settings
+  2. exit     -  Exit Gideon
+

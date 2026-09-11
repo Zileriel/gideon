@@ -12,7 +12,7 @@ import sendToTerminal from "./terminal/sendToTerminal.js";
 /* -------------------------------------------------------------------------- */
 
 export const terminalNamespace = toolNamespace({
-  name: "terminal",
+  name: "execution",
   description: "Terminal tools for persistent terminal session management.",
   tools: [getTerminalOutput, killTerminal, runInTerminal, sendToTerminal],
 });
