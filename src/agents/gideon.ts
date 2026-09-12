@@ -61,7 +61,7 @@ export class Gideon {
     this.commands.set(commandName, prompt);
   }
 
-  static async run(prompt: string, options?: StreamRunOptions) {
+  static async run(prompt: string, options = {}) {
     /* ---------------------------------- Setup --------------------------------- */
 
     const controller = new AbortController();

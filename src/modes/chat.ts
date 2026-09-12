@@ -2,11 +2,13 @@ import { Gideon } from "../agents/gideon.js";
 import { Typewriter } from "../integrations/typewritter.js";
 import { normalizeTextChunk } from "../utils/text.js";
 import { Console, GIDEON_LABEL } from "../utils/console.js";
+import { MemorySession } from "@openai/agents";
 
 type ActiveRun = Awaited<ReturnType<typeof Gideon.run>>;
 
 export class ChatMode {
   readonly kind = "chat" as const;
+  private readonly session = new MemorySession();
 
   private activeRun: ActiveRun | null = null;
 
@@ -16,7 +18,7 @@ export class ChatMode {
   ) {}
 
   async send(prompt: string): Promise<void> {
-    const runResult = await Gideon.run(prompt);
+    const runResult = await Gideon.run(prompt, { session: this.session });
     this.activeRun = runResult;
 
     this.display.startGideonLine();
