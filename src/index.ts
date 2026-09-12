@@ -153,6 +153,7 @@ export async function main() {
     if (mode instanceof ChatMode) mode.stop();
     if (mode instanceof RealtimeMode) mode.close();
     typewriter.cancel();
+    display.stopGideonSpinner();
     mode = null;
   };
 

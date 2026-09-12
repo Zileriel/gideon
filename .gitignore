@@ -142,3 +142,6 @@ dist
 *.db
 *.db-shm
 *.db-wal
+
+credentials/
+data/gmail-token.json

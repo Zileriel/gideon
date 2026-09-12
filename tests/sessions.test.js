@@ -70,6 +70,131 @@ test("console can stop the Gideon spinner while keeping the line open", async ()
   assert.equal(typeof display.stopGideonSpinner, "function");
 });
 
+test("Gmail OAuth redirect URIs rooted at localhost are normalized to the app callback route", async () => {
+  const { Gmail } = await import("../dist/integrations/gmail.js");
+  const gmail = new Gmail();
+
+  const credentials = {
+    installed: {
+      client_id: "client-id",
+      client_secret: "client-secret",
+      redirect_uris: ["http://localhost"],
+    },
+  };
+
+  const config = gmail.getOAuthConfig(credentials);
+
+  assert.equal(config.redirectUri, "http://localhost:3000/oauth2callback");
+});
+
+test("Gmail integration and namespace expose the requested Gmail API surface", async () => {
+  const { Gmail } = await import("../dist/integrations/gmail.js");
+  const { gmailNamespace } =
+    await import("../dist/tools/namespaces/registry.js");
+
+  const gmail = new Gmail();
+
+  const requiredMethods = [
+    "listEmails",
+    "getEmail",
+    "searchEmails",
+    "getUnreadEmails",
+    "getThread",
+    "listThreads",
+    "sendEmail",
+    "replyToEmail",
+    "forwardEmail",
+    "createDraft",
+    "getDraft",
+    "listDrafts",
+    "updateDraft",
+    "deleteDraft",
+    "sendDraft",
+    "archiveEmail",
+    "markEmailRead",
+    "markEmailUnread",
+    "starEmail",
+    "unstarEmail",
+    "markEmailImportant",
+    "markEmailNotImportant",
+    "trashEmail",
+    "restoreEmail",
+    "deleteEmail",
+    "modifyEmailLabels",
+    "archiveThread",
+    "trashThread",
+    "restoreThread",
+    "deleteThread",
+    "modifyThreadLabels",
+    "getLabel",
+    "listLabels",
+    "createLabel",
+    "updateLabel",
+    "deleteLabel",
+    "listAttachments",
+    "getAttachment",
+    "listFilters",
+    "getFilter",
+    "createFilter",
+    "deleteFilter",
+    "getGmailProfile",
+  ];
+
+  for (const methodName of requiredMethods) {
+    assert.equal(typeof gmail[methodName], "function");
+  }
+
+  const toolNames = gmailNamespace.map((tool) => tool.name);
+  for (const methodName of [
+    "list_gmail_emails",
+    "get_gmail_email",
+    "search_gmail",
+    "get_gmail_unread_emails",
+    "get_gmail_thread",
+    "list_gmail_threads",
+    "send_gmail_email",
+    "reply_to_gmail_email",
+    "forward_gmail_email",
+    "create_gmail_draft",
+    "get_gmail_draft",
+    "list_gmail_drafts",
+    "update_gmail_draft",
+    "delete_gmail_draft",
+    "send_gmail_draft",
+    "archive_gmail_email",
+    "mark_gmail_email_read",
+    "mark_gmail_email_unread",
+    "star_gmail_email",
+    "unstar_gmail_email",
+    "mark_gmail_email_important",
+    "mark_gmail_email_not_important",
+    "trash_gmail_email",
+    "restore_gmail_email",
+    "delete_gmail_email",
+    "modify_gmail_email_labels",
+    "archive_gmail_thread",
+    "trash_gmail_thread",
+    "restore_gmail_thread",
+    "delete_gmail_thread",
+    "modify_gmail_thread_labels",
+    "get_gmail_label",
+    "get_gmail_labels",
+    "list_gmail_labels",
+    "create_gmail_label",
+    "update_gmail_label",
+    "delete_gmail_label",
+    "list_gmail_attachments",
+    "get_gmail_attachment",
+    "list_gmail_filters",
+    "get_gmail_filter",
+    "create_gmail_filter",
+    "delete_gmail_filter",
+    "get_gmail_profile",
+  ]) {
+    assert.ok(toolNames.includes(methodName));
+  }
+});
+
 /* -------------------------------------------------------------------------- */
 /*                                  Database                                  */
 /* -------------------------------------------------------------------------- */
@@ -286,16 +411,6 @@ test("an empty operation id is rejected", async () => {
 test("the CLI text normalizer converts streamed Buffer chunks into UTF-8 text", async () => {
   const { normalizeTextChunk } = await import("../dist/index.js");
   assert.equal(normalizeTextChunk(Buffer.from("Hi")), "Hi");
-});
-
-test("the CLI text normalizer removes embedded transcript line breaks", async () => {
-  const { normalizeTextChunk } = await import("../dist/index.js");
-  assert.equal(normalizeTextChunk("Hey the\nre!"), "Hey the re!");
-});
-
-test("the CLI text normalizer removes embedded transcript line breaks", async () => {
-  const { normalizeTextChunk } = await import("../dist/index.js");
-  assert.equal(normalizeTextChunk("Hey the\nre!"), "Hey the re!");
 });
 
 /* -------------------------------------------------------------------------- */

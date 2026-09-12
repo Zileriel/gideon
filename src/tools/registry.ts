@@ -20,6 +20,7 @@ import shell from "./other/shell.js";
 
 import { terminalNamespace } from "./namespaces/registry.js";
 import { computerNamespace } from "./namespaces/computer/index.js";
+import { gmailNamespace } from "./namespaces/registry.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -30,6 +31,7 @@ export const tools = [
   fileSearch,
   imageGeneration,
   webSearch,
+  toolSearch,
 
   // Other
   computer,
@@ -38,9 +40,14 @@ export const tools = [
 
   // Namespaces
   ...terminalNamespace,
+  ...gmailNamespace,
 ];
 
-export const realtimeTools = [...terminalNamespace, ...computerNamespace];
+export const realtimeTools = [
+  ...terminalNamespace,
+  ...computerNamespace,
+  ...gmailNamespace,
+];
 
 /* -------------------------------------------------------------------------- */
 /*                                   Utility                                  */

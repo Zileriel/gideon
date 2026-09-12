@@ -146,7 +146,7 @@ npm test
 - [x] Add TTS and STT tools
 - [ ] Implement task scheduler
 - [ ] Connect invoice generator tool
-- [ ] Implement mail and calendar integrations
+- [x] Implement mail integrations
 - [x] Implement console application wrapper arround gideon
 - [x] Implement realtime mode with wake word.
 - [x] Wire up the database
