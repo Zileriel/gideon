@@ -142,11 +142,11 @@ npm test
 
 ## Backlog
 
+- [ ] Wake mode
 - [ ] Implement memories
+- [x] Connect invoice generator tool
 - [x] Add TTS and STT tools
 - [x] Implement task scheduler
-- [ ] Connect invoice generator tool
-- [ ] Wake mode
 - [x] Implement mail integrations
 - [x] Implement console application wrapper arround gideon
 - [x] Implement realtime mode with wake word.

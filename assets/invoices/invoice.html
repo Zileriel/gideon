@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HestiQ Invoice</title>
+
+    <style>
+      :root {
+        font-family: "Roboto", sans-serif;
+
+        color: #342937;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        width: 100vw;
+        height: 100vh;
+
+        padding: 20px;
+
+        display: flex;
+        flex-direction: column;
+        gap: 50px;
+      }
+
+      .header {
+        padding: 10px;
+
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .logo {
+        width: 5rem;
+        height: auto;
+      }
+
+      .details-top,
+      .details-body {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+      }
+
+      .details-top .column-content p {
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+
+      .column-header {
+        font-weight: bold;
+        text-align: left;
+
+        text-transform: uppercase;
+      }
+
+      .right {
+        text-align: right;
+      }
+
+      hr {
+        width: 100%;
+        background-color: #000;
+      }
+
+      .service-quantity::after {
+        content: " vnt.";
+      }
+
+      .from-iban {
+        font-weight: bold;
+      }
+
+      .service-price::after,
+      .service-total::after,
+      .suma::after {
+        content: " €";
+      }
+
+      table tr:first-child th {
+        padding-bottom: 10px;
+      }
+
+      .details-body-item {
+        font-size: 0.9rem;
+      }
+
+      footer {
+        flex: 1;
+      }
+
+      .footer-content {
+        display: flex;
+        width: 100%;
+        height: 100%;
+      }
+
+      .footer-content .about {
+        height: 100%;
+        padding: 10px;
+
+        font-size: 0.875rem;
+        gap: 8px;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+
+      .footer-content .total {
+        width: 100%;
+        height: 100%;
+        padding: 10px;
+
+        font-size: 0.875rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+
+      .line {
+        margin-top: 10px;
+        width: 100%;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <img src="../images/hestiq-logo.svg" alt="HestiQ Logo" class="logo" />
+      <span class="title">SĄSKAITA FAKTŪRA</span>
+      <span class="series">SF Nr. 0001</span>
+      <span class="date">2026-08-23</span>
+    </header>
+
+    <section class="details">
+      <table class="details-top">
+        <tr>
+          <th class="column-header">Pardavėjas</th>
+          <th class="column-header">Pirkėjas</th>
+        </tr>
+
+        <tr>
+          <td class="column-content">
+            <p class="from-name">Austėja Žilaitienė</p>
+            <p class="from-code">Ind. veiklos kodas: 493188</p>
+            <p class="from-iban"><strong>LT237300010170818873</strong></p>
+          </td>
+          <td class="column-content">
+            <p class="to-name">Įmonės Pavadinimas</p>
+            <p class="to-code">Įmonės Kodas</p>
+            <p class="to-address">Įmonės Adresas</p>
+          </td>
+        </tr>
+      </table>
+
+      <hr />
+
+      <table class="details-body">
+        <tr class="details-body-header">
+          <th class="column-header">Paslaugos</th>
+          <th class="column-header right">Kiekis</th>
+          <th class="column-header right">Kaina</th>
+          <th class="column-header right">Suma</th>
+        </tr>
+
+        <tr class="details-body-item">
+          <td class="column-content service-name">Web Development</td>
+          <td class="column-content service-quantity right">10</td>
+          <td class="column-content service-price right">50.00</td>
+          <td class="column-content service-total right">500.00</td>
+        </tr>
+
+        <tr class="details-body-item">
+          <td class="column-content service-name">Web Development</td>
+          <td class="column-content service-quantity right">10</td>
+          <td class="column-content service-price right">50.00</td>
+          <td class="column-content service-total right">500.00</td>
+        </tr>
+      </table>
+    </section>
+
+    <footer>
+      <div class="footer-content">
+        <div class="about">
+          <p class="phone">+370 632 85735</p>
+          <p class="email">contact@hestiq.com</p>
+          <p class="website">www.hestiq.com</p>
+        </div>
+
+        <div class="total">
+          <hr />
+          <div class="line">
+            <span>VISO</span>
+            <span class="suma">1000.00</span>
+          </div>
+        </div>
+      </div>
+      <hr />
+    </footer>
+  </body>
+</html>

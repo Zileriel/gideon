@@ -54,6 +54,24 @@ import getFilter from "./gmail/getFilter.js";
 import createFilter from "./gmail/createFilter.js";
 import deleteFilter from "./gmail/deleteFilter.js";
 import getGmailProfile from "./gmail/getGmailProfile.js";
+import generateInvoice from "./invoices/generateInvoice.js";
+import scheduleTask from "./scheduler/scheduleTask.js";
+import listScheduledTasks from "./scheduler/listScheduledTasks.js";
+import getScheduledTask from "./scheduler/getScheduledTask.js";
+import pauseScheduledTask from "./scheduler/pauseScheduledTask.js";
+import resumeScheduledTask from "./scheduler/resumeScheduledTask.js";
+import cancelScheduledTask from "./scheduler/cancelScheduledTask.js";
+import deleteScheduledTask from "./scheduler/deleteScheduledTask.js";
+import runScheduledTaskNow from "./scheduler/runScheduledTaskNow.js";
+import screenshot from "./computer/screenshot.js";
+import click from "./computer/click.js";
+import doubleClick from "./computer/doubleClick.js";
+import scroll from "./computer/scroll.js";
+import type from "./computer/type.js";
+import wait from "./computer/wait.js";
+import move from "./computer/move.js";
+import keypress from "./computer/keypress.js";
+import drag from "./computer/drag.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -63,6 +81,32 @@ export const terminalNamespace = toolNamespace({
   name: "execution",
   description: "Terminal tools for persistent terminal session management.",
   tools: [getTerminalOutput, killTerminal, runInTerminal, sendToTerminal],
+});
+
+export const invoiceNamespace = toolNamespace({
+  name: "invoices",
+
+  description: "Tools for creating invoices and exporting them to pdf.",
+
+  tools: [generateInvoice],
+});
+
+export const schedulerNamespace = toolNamespace({
+  name: "scheduler",
+
+  description:
+    "Tools for scheduling prompts to run automatically in the future, either once or on a recurring cadence.",
+
+  tools: [
+    scheduleTask,
+    listScheduledTasks,
+    getScheduledTask,
+    pauseScheduledTask,
+    resumeScheduledTask,
+    cancelScheduledTask,
+    deleteScheduledTask,
+    runScheduledTaskNow,
+  ],
 });
 
 export const gmailNamespace = toolNamespace({
@@ -115,5 +159,24 @@ export const gmailNamespace = toolNamespace({
     getFilter,
     createFilter,
     deleteFilter,
+  ],
+});
+
+export const computerNamespace = toolNamespace({
+  name: "computer",
+
+  description:
+    "Tools for controlling and interacting with the user's Windows computer, including screenshots, mouse actions, keyboard input, scrolling, and dragging.",
+
+  tools: [
+    screenshot,
+    click,
+    doubleClick,
+    scroll,
+    type,
+    wait,
+    move,
+    keypress,
+    drag,
   ],
 });

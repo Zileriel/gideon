@@ -1,6 +1,7 @@
 /* -------------------------------------------------------------------------- */
 /*                                    Tools                                   */
 /* -------------------------------------------------------------------------- */
+import { updateStatus } from "./updateStatus.js";
 
 /* --------------------------------- Builtin -------------------------------- */
 import codeInterpreter from "./builtin/codeInterpreter.js";
@@ -19,10 +20,10 @@ import shell from "./other/shell.js";
 /* -------------------------------------------------------------------------- */
 
 import { terminalNamespace } from "./namespaces/registry.js";
-import { computerNamespace } from "./namespaces/computer/index.js";
+import { computerNamespace } from "./namespaces/registry.js";
 import { gmailNamespace } from "./namespaces/registry.js";
-import { updateStatus } from "./updateStatus.js";
-import { schedulerNamespace } from "./namespaces/scheduler/index.js";
+import { schedulerNamespace } from "./namespaces/registry.js";
+import { invoiceNamespace } from "./namespaces/registry.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -44,6 +45,7 @@ export const tools = [
   ...terminalNamespace,
   ...gmailNamespace,
   ...schedulerNamespace,
+  ...invoiceNamespace,
 
   updateStatus,
 ];
@@ -53,6 +55,7 @@ export const realtimeTools = [
   ...computerNamespace,
   ...gmailNamespace,
   ...schedulerNamespace,
+  ...invoiceNamespace,
   updateStatus,
 ];
 
