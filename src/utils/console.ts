@@ -41,6 +41,7 @@ export class Console {
 
     this.spinner.stop();
     this.spinner = null;
+    Activity.stop();
     process.stdout.write(GIDEON_PREFIX);
   }
 
