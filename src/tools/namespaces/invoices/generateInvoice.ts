@@ -79,15 +79,9 @@ export default tool({
         }),
       )
       .min(1),
-
-    outputPath: z
-      .string()
-      .describe(
-        "Absolute path where the generated invoice HTML file should be saved.",
-      ),
   }),
 
-  execute: async ({ from, to, date, services, outputPath }) => {
+  execute: async ({ from, to, date, services }) => {
     const invoiceNumber = getNextInvoiceNumber();
 
     const html = fs.readFileSync(TEMPLATE_PATH, "utf8");
@@ -153,7 +147,10 @@ export default tool({
 
     $(".suma").text(total.toFixed(2));
 
-    const resolvedOutputPath = path.resolve(outputPath);
+    const resolvedOutputPath = path.join(
+      "C:\\Users\\MyPc\\Downloads",
+      `invoice-${invoiceNumber}.html`,
+    );
 
     fs.mkdirSync(path.dirname(resolvedOutputPath), { recursive: true });
 
