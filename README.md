@@ -144,8 +144,9 @@ npm test
 
 - [ ] Implement memories
 - [x] Add TTS and STT tools
-- [ ] Implement task scheduler
+- [x] Implement task scheduler
 - [ ] Connect invoice generator tool
+- [ ] Wake mode
 - [x] Implement mail integrations
 - [x] Implement console application wrapper arround gideon
 - [x] Implement realtime mode with wake word.

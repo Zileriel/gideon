@@ -22,6 +22,7 @@ import { terminalNamespace } from "./namespaces/registry.js";
 import { computerNamespace } from "./namespaces/computer/index.js";
 import { gmailNamespace } from "./namespaces/registry.js";
 import { updateStatus } from "./updateStatus.js";
+import { schedulerNamespace } from "./namespaces/scheduler/index.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -42,6 +43,7 @@ export const tools = [
   // Namespaces
   ...terminalNamespace,
   ...gmailNamespace,
+  ...schedulerNamespace,
 
   updateStatus,
 ];
@@ -50,6 +52,7 @@ export const realtimeTools = [
   ...terminalNamespace,
   ...computerNamespace,
   ...gmailNamespace,
+  ...schedulerNamespace,
   updateStatus,
 ];
 

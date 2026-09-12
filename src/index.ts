@@ -6,6 +6,7 @@ import { Typewriter } from "./integrations/typewritter.js";
 import { Console, PROMPT_PREFIX } from "./utils/console.js";
 import { ChatMode } from "./modes/chat.js";
 import { RealtimeMode } from "./modes/realtime.js";
+import { Gideon } from "./agents/gideon.js";
 export { normalizeTextChunk } from "./utils/text.js";
 
 /* -------------------------------------------------------------------------- */
@@ -142,6 +143,8 @@ export function isPromptAbort(error: any): boolean {
 export async function main() {
   console.log(BANNER);
   console.log(HELP);
+
+  Gideon.startScheduler();
 
   const typewriter = new Typewriter(50);
   const display = new Console();

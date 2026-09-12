@@ -17,6 +17,7 @@ import type { ListSessionsOptions } from "../types/session.js";
 import OpenAI from "../integrations/openai.js";
 import speaker from "@audio/speaker";
 import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
+import { Scheduler } from "../integrations/scheduler.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -140,6 +141,31 @@ export class Gideon {
     });
 
     return session;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                  Scheduler                                 */
+  /* -------------------------------------------------------------------------- */
+
+  /**
+   * Wire the persisted task scheduler up to this agent and start polling.
+   * Safe to call once at process startup; a no-op if already started.
+   */
+  static startScheduler(pollIntervalMs?: number) {
+    Scheduler.setRunner(async (task) => {
+      const session = task.sessionId
+        ? this.resumeSession(task.sessionId)
+        : undefined;
+
+      const run = await this.run(
+        task.prompt,
+        session ? { session } : undefined,
+      );
+
+      await run.completed;
+    });
+
+    Scheduler.start(pollIntervalMs);
   }
 
   /* -------------------------------------------------------------------------- */
