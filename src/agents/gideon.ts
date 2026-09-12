@@ -169,7 +169,7 @@ export class Gideon {
   /* -------------------------------------------------------------------------- */
   /*                                     TTS                                    */
   /* -------------------------------------------------------------------------- */
-  static async speak(text: string, voice = "alloy") {
+  static async speak(text: string, voice = "cedar") {
     const response = await OpenAI.audio.speech.create({
       model: "gpt-4o-mini-tts",
       voice,
@@ -178,6 +178,8 @@ export class Gideon {
     });
 
     const buffer = Buffer.from(await response.arrayBuffer());
+    this.queueAudio(buffer);
+
     return buffer;
   }
 
