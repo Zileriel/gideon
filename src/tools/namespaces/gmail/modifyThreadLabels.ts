@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "modify_gmail_thread_labels",
   description: "Add or remove Gmail labels from a thread by its thread ID.",
+  deferLoading: true,
 
   parameters: z.object({
     threadId: z.string().describe("The Gmail thread ID to modify."),

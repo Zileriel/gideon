@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "get_gmail_unread_emails",
   description: "Fetch the user's unread Gmail messages.",
+  deferLoading: true,
 
   parameters: z.object({
     maxResults: z

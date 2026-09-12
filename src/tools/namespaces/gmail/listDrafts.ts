@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "list_gmail_drafts",
   description: "List drafts visible to the authenticated Gmail account.",
+  deferLoading: true,
 
   parameters: z.object({
     maxResults: z

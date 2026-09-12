@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "get_gmail_label",
   description: "Fetch a single Gmail label by its label ID.",
+  deferLoading: true,
 
   parameters: z.object({
     labelId: z.string().describe("The Gmail label ID to fetch."),

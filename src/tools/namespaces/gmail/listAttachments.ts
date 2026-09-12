@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "list_gmail_attachments",
   description: "List attachments present on a Gmail message by its message ID.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z

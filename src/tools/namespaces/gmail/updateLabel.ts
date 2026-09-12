@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "update_gmail_label",
   description: "Update an existing Gmail label by its label ID.",
+  deferLoading: true,
 
   parameters: z
     .object({

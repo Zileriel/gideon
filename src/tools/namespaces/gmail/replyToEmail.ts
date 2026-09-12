@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "reply_to_gmail_email",
   description: "Reply to a Gmail message by message ID.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z.string().describe("The Gmail message ID to reply to."),

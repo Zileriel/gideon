@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "modify_gmail_email_labels",
   description: "Add or remove Gmail labels from a message by its message ID.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z.string().describe("The Gmail message ID to modify."),

@@ -6,6 +6,7 @@ export default tool({
   name: "get_gmail_attachment",
   description:
     "Fetch one attachment metadata or payload by message and attachment ID.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z

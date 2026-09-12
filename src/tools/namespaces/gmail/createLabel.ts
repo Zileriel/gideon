@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "create_gmail_label",
   description: "Create a Gmail label in the authenticated user's account.",
+  deferLoading: true,
 
   parameters: z.object({
     name: z.string().describe("The label name."),

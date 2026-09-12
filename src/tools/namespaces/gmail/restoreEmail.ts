@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "restore_gmail_email",
   description: "Restore a Gmail message from trash by its message ID.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z

@@ -6,6 +6,7 @@ export default tool({
   name: "list_gmail_threads",
   description:
     "List Gmail threads using an optional Gmail query and result cap.",
+  deferLoading: true,
 
   parameters: z.object({
     query: z.string().optional().describe("Optional Gmail search query."),

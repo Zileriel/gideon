@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "update_gmail_draft",
   description: "Update an existing Gmail draft by its draft ID.",
+  deferLoading: true,
 
   parameters: z.object({
     draftId: z.string().describe("The Gmail draft ID to update."),

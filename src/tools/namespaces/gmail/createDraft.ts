@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "create_gmail_draft",
   description: "Create a plain-text Gmail draft for the authenticated user.",
+  deferLoading: true,
 
   parameters: z.object({
     to: z.string().describe("The recipient email address."),

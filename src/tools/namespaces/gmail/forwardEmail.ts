@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "forward_gmail_email",
   description: "Forward a Gmail message by message ID to a recipient.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z.string().describe("The Gmail message ID to forward."),

@@ -5,6 +5,7 @@ import { gmail } from "../../../integrations/gmail.js";
 export default tool({
   name: "create_gmail_filter",
   description: "Create a Gmail filter for the authenticated account.",
+  deferLoading: true,
 
   parameters: z
     .object({

@@ -6,6 +6,7 @@ export default tool({
   name: "mark_gmail_email_not_important",
   description:
     "Remove the important flag from a Gmail message by its message ID.",
+  deferLoading: true,
 
   parameters: z.object({
     messageId: z
