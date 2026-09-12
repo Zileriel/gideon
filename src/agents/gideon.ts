@@ -222,15 +222,19 @@ export class Gideon {
 
         if (!chunk) continue;
 
-        await new Promise<void>((resolve, reject) => {
-          this.play(chunk, (error?) => {
-            if (error) {
-              reject(error);
-            } else {
-              resolve();
-            }
+        try {
+          await new Promise<void>((resolve, reject) => {
+            this.play(chunk, (error?) => {
+              if (error) {
+                reject(error);
+              } else {
+                resolve();
+              }
+            });
           });
-        });
+        } catch (error) {
+          console.error("Audio chunk playback failed, continuing:", error);
+        }
       }
     } finally {
       this.isPlayingAudio = false;

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node dist/index.js",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "npm run build && npm run dev",
     "test": "tsc && node --test \"tests/**/*.test.js\""
   },
   "keywords": [

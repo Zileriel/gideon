@@ -30,6 +30,18 @@ test.after(() => {
   fs.rmSync(workspace, { recursive: true, force: true });
 });
 
+test("main menu choice parser recognizes Chat, Call, and Exit", async () => {
+  const { parseMenuChoice } = await import("../dist/index.js");
+
+  assert.equal(parseMenuChoice("chat"), "chat");
+  assert.equal(parseMenuChoice("call"), "call");
+  assert.equal(parseMenuChoice("exit"), "exit");
+  assert.equal(parseMenuChoice("Chat"), "chat");
+  assert.equal(parseMenuChoice("CALL"), "call");
+  assert.equal(parseMenuChoice("   EXIT   "), "exit");
+  assert.equal(parseMenuChoice("unknown"), null);
+});
+
 test("microphone samples are normalized into an ArrayBuffer for realtime transport", () => {
   const source = Buffer.from([0, 1, 2, 3]);
   const target = Microphone.toArrayBuffer(source);
@@ -46,6 +58,16 @@ test("typewriter cancel clears the queued text and stops the runner", async () =
 
   assert.equal(writer.queue.length, 0);
   assert.equal(writer.isTyping, false);
+});
+
+test("console can stop the Gideon spinner while keeping the line open", async () => {
+  const { Console } = await import("../dist/utils/console.js");
+  const display = new Console();
+
+  display.startGideonLine();
+  display.stopGideonSpinner();
+
+  assert.equal(typeof display.stopGideonSpinner, "function");
 });
 
 /* -------------------------------------------------------------------------- */

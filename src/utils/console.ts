@@ -1,21 +1,38 @@
 import chalk from "chalk";
+import ora, { type Ora } from "ora";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Prefixes                                  */
 /* -------------------------------------------------------------------------- */
 
+export const GIDEON_LABEL = "[Gideon] ";
+export const USER_LABEL = "[You] ";
+
 export const PROMPT_PREFIX = chalk.magenta("> ");
-export const GIDEON_PREFIX = chalk.cyan("[Gideon] ");
+export const GIDEON_PREFIX = chalk.cyan(GIDEON_LABEL);
+export const USER_PREFIX = chalk.green(USER_LABEL);
 
 export class Console {
   private gideonLineOpen = false;
+  private userLineOpen = false;
+  private spinner: Ora | null = null;
 
   startGideonLine(): void {
     if (this.gideonLineOpen) return;
+    this.endUserLine();
 
     process.stdout.write("\n");
-    process.stdout.write(GIDEON_PREFIX);
+    this.spinner = ora(GIDEON_PREFIX).start();
+
     this.gideonLineOpen = true;
+  }
+
+  stopGideonSpinner(): void {
+    if (!this.spinner) return;
+
+    this.spinner.stop();
+    this.spinner = null;
+    process.stdout.write(GIDEON_PREFIX);
   }
 
   endGideonLine(): void {
@@ -23,6 +40,24 @@ export class Console {
 
     process.stdout.write("\n");
     this.gideonLineOpen = false;
+
+    this.stopGideonSpinner();
+  }
+
+  startUserLine(): void {
+    if (this.userLineOpen) return;
+    this.endGideonLine();
+
+    process.stdout.write("\n");
+    process.stdout.write(USER_PREFIX);
+    this.userLineOpen = true;
+  }
+
+  endUserLine(): void {
+    if (!this.userLineOpen) return;
+
+    process.stdout.write("\n");
+    this.userLineOpen = false;
   }
 
   write(text: string): void {

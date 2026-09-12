@@ -1,7 +1,7 @@
 import { Gideon } from "../agents/gideon.js";
 import { Typewriter } from "../integrations/typewritter.js";
 import { normalizeTextChunk } from "../utils/text.js";
-import { Console } from "../utils/console.js";
+import { Console, GIDEON_LABEL } from "../utils/console.js";
 
 type ActiveRun = Awaited<ReturnType<typeof Gideon.run>>;
 
@@ -20,9 +20,11 @@ export class ChatMode {
     this.activeRun = runResult;
 
     this.display.startGideonLine();
+    this.typewriter.resetColumn(GIDEON_LABEL.length);
 
     try {
       for await (const chunk of runResult.textStream) {
+        this.display.stopGideonSpinner();
         this.typewriter.write(normalizeTextChunk(chunk));
       }
 

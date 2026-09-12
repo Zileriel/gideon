@@ -2,14 +2,11 @@ import ora from "ora";
 import { Gideon } from "../agents/gideon.js";
 import { Typewriter } from "../integrations/typewritter.js";
 import { Microphone } from "../integrations/microphone.js";
-import { Console } from "../utils/console.js";
+import { Console, GIDEON_LABEL } from "../utils/console.js";
 import { normalizeTextChunk } from "../utils/text.js";
 
-/**
- * Realtime voice mode. Owns the realtime session and microphone lifecycle.
- * Call `connect()` once, optionally `startCall()`/`endCall()` any number of
- * times, `send()` per text turn, and `close()` when leaving this mode.
- */
+const ECHO_GUARD_MS = 250;
+
 export class RealtimeMode {
   readonly kind = "realtime" as const;
 
@@ -17,6 +14,8 @@ export class RealtimeMode {
   private microphone: Microphone | null = null;
 
   private turnHasOutput = false;
+  private assistantSpeaking = false;
+  private userWriteLock: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly typewriter: Typewriter,
@@ -32,7 +31,7 @@ export class RealtimeMode {
   }
 
   async connect(): Promise<void> {
-    const spinner = ora("Connecting to Realtime...").start();
+    const spinner = ora("Connecting...").start();
 
     try {
       this.session = await this.createSession();
@@ -56,6 +55,14 @@ export class RealtimeMode {
     const microphone = new Microphone();
 
     await microphone.start((audio: Buffer) => {
+      if (audio.length === 0) {
+        return;
+      }
+
+      if (this.assistantSpeaking) {
+        return;
+      }
+
       this.session.sendAudio(Microphone.toArrayBuffer(audio), {
         commit: false,
       });
@@ -102,6 +109,7 @@ export class RealtimeMode {
     let speaking = false;
 
     session.on("audio", (event: any) => {
+      this.assistantSpeaking = true;
       Gideon.queueAudio(Buffer.from(event.data));
     });
 
@@ -110,24 +118,58 @@ export class RealtimeMode {
     });
 
     session.transport.on("audio_transcript_delta", (event: any) => {
+      this.assistantSpeaking = true;
+
       if (!speaking) {
         this.display.startGideonLine();
+        this.typewriter.resetColumn(GIDEON_LABEL.length);
         speaking = true;
       }
 
+      this.display.stopGideonSpinner();
       this.typewriter.write(normalizeTextChunk(event.delta));
     });
 
-    session.transport.on("turn_done", () => {
+    session.transport.on("turn_done", async () => {
       speaking = false;
+
+      await this.typewriter.flush();
       this.display.endGideonLine();
+
+      await Gideon.waitForAudio();
+      await new Promise((resolve) => setTimeout(resolve, ECHO_GUARD_MS));
+
+      this.assistantSpeaking = false;
     });
+
+    session.transport.on(
+      "conversation.item.input_audio_transcription.delta",
+      (event: any) => {
+        this.enqueueUserWrite(() => {
+          this.display.startUserLine();
+          this.display.write(normalizeTextChunk(event.delta));
+        });
+      },
+    );
+
+    session.transport.on(
+      "conversation.item.input_audio_transcription.completed",
+      () => {
+        this.display.endUserLine();
+      },
+    );
 
     await session.connect({
       apiKey: process.env.OPENAI_API_KEY || "",
     });
 
     return session;
+  }
+
+  private enqueueUserWrite(fn: () => Promise<void> | void): void {
+    this.userWriteLock = this.userWriteLock.then(fn).catch((error) => {
+      this.display.error("\nTranscript write error:", error);
+    });
   }
 
   private waitForTurn(): Promise<void> {

@@ -13,6 +13,17 @@ export { normalizeTextChunk } from "./utils/text.js";
 /* -------------------------------------------------------------------------- */
 
 type Mode = ChatMode | RealtimeMode;
+type MenuChoice = "chat" | "call" | "exit";
+
+export function parseMenuChoice(input: string): MenuChoice | null {
+  const normalized = input.trim().toLowerCase();
+
+  if (normalized === "chat") return "chat";
+  if (normalized === "call") return "call";
+  if (normalized === "exit") return "exit";
+
+  return null;
+}
 
 const BANNER = chalk.magenta.bold(`
    ██████╗ ██╗██████╗ ███████╗ ██████╗ ███╗   ██╗  
@@ -35,11 +46,16 @@ Commands:
 /* -------------------------------------------------------------------------- */
 
 function readPrompt(): Promise<string> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const rl = createInterface({
       input: process.stdin,
       output: process.stdout,
       terminal: true,
+    });
+
+    rl.on("SIGINT", () => {
+      rl.close();
+      reject(Object.assign(new Error("SIGINT"), { name: "ExitPromptError" }));
     });
 
     rl.question(PROMPT_PREFIX, (answer) => {
@@ -49,59 +65,63 @@ function readPrompt(): Promise<string> {
   });
 }
 
-async function chooseMode(
-  currentKind: Mode["kind"],
-): Promise<Mode["kind"] | null> {
-  const { setting } = await inquirer.prompt([
+async function showMenu(): Promise<MenuChoice> {
+  const { choice } = await inquirer.prompt([
     {
       type: "select",
-      name: "setting",
-      message: "Settings",
-      choices: [
-        { name: "Mode", value: "mode" },
-        { name: "Back", value: "back" },
-      ],
-    },
-  ]);
-
-  if (setting === "back") return null;
-
-  const { mode } = await inquirer.prompt([
-    {
-      type: "select",
-      name: "mode",
-      message: "Select mode",
+      name: "choice",
+      message: "Choose a mode",
       choices: [
         { name: "Chat", value: "chat" },
-        { name: "Realtime", value: "realtime" },
+        { name: "Call", value: "call" },
+        { name: "Exit", value: "exit" },
       ],
     },
   ]);
 
-  return mode === currentKind ? null : mode;
+  return choice;
 }
 
-async function switchMode(
-  current: Mode,
-  kind: Mode["kind"],
-  typewriter: Typewriter,
-  display: Console,
-): Promise<Mode> {
-  if (current instanceof RealtimeMode) {
-    if (current.hasActiveCall) {
-      await current.endCall();
+async function runChatMode(mode: ChatMode): Promise<void> {
+  while (true) {
+    try {
+      const prompt = await readPrompt();
+      const input = prompt.trim().toLowerCase();
+
+      if (input === "exit" || input === "menu") {
+        return;
+      }
+
+      await mode.send(prompt);
+    } catch (error: any) {
+      if (isPromptAbort(error)) {
+        return;
+      }
+
+      throw error;
     }
-    current.close();
   }
+}
 
-  if (kind === "realtime") {
-    const realtime = new RealtimeMode(typewriter, display);
-    await realtime.connect();
-    await realtime.startCall();
-    return realtime;
+async function runCallMode(mode: RealtimeMode): Promise<void> {
+  while (true) {
+    try {
+      const prompt = await readPrompt();
+      const input = prompt.trim().toLowerCase();
+
+      if (input === "exit" || input === "menu") {
+        return;
+      }
+
+      await mode.send(prompt);
+    } catch (error: any) {
+      if (isPromptAbort(error)) {
+        return;
+      }
+
+      throw error;
+    }
   }
-
-  return new ChatMode(typewriter, display);
 }
 
 function isPromptAbort(error: any): boolean {
@@ -123,63 +143,64 @@ export async function main() {
   const typewriter = new Typewriter(50);
   const display = new Console();
 
-  let mode: Mode = new ChatMode(typewriter, display);
+  let mode: Mode | null = null;
   let exit = false;
 
   const stopEverything = () => {
     if (mode instanceof ChatMode) mode.stop();
     if (mode instanceof RealtimeMode) mode.close();
     typewriter.cancel();
+    mode = null;
   };
 
   process.on("SIGINT", () => {
+    if (mode === null) {
+      exit = true;
+      display.warn("\nCtrl+C received in the menu. Exiting Gideon.");
+      return;
+    }
+
     stopEverything();
-    display.warn("\nInterrupted. Exiting cleanly...");
-    exit = true;
+    display.warn("\nBack to the menu.");
   });
 
   while (!exit) {
     try {
-      if (mode instanceof RealtimeMode) {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        continue;
-      }
+      const choice = await showMenu();
 
-      const prompt = await readPrompt();
-      const input = prompt.trim().toLowerCase();
-
-      if (input === "exit") {
+      if (choice === "exit") {
         stopEverything();
         exit = true;
         continue;
       }
 
-      if (input === "settings") {
-        const chosenKind = await chooseMode(mode.kind);
-
-        if (chosenKind) {
-          mode = await switchMode(mode, chosenKind, typewriter, display);
-          display.success(`Switched to ${chosenKind} mode.`);
-        }
-
+      if (choice === "chat") {
+        mode = new ChatMode(typewriter, display);
+        await runChatMode(mode);
+        stopEverything();
         continue;
       }
 
-      if (mode instanceof ChatMode) {
-        await mode.send(prompt);
+      if (choice === "call") {
+        mode = new RealtimeMode(typewriter, display);
+        await mode.connect();
+        await mode.startCall();
+        await runCallMode(mode);
+        stopEverything();
         continue;
       }
     } catch (error: any) {
       if (isPromptAbort(error)) {
-        display.warn("\nInterrupted. Exiting cleanly...");
-        break;
+        stopEverything();
+        display.warn("\nBack to the menu.");
+        continue;
       }
 
       throw error;
     }
   }
 
-  if (mode instanceof RealtimeMode) mode.close();
+  stopEverything();
 }
 
 const isDirectScriptRun =
