@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import ora, { type Ora } from "ora";
+import { Activity } from "./activity.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Prefixes                                  */
@@ -17,12 +18,20 @@ export class Console {
   private userLineOpen = false;
   private spinner: Ora | null = null;
 
+  constructor() {
+    Activity.subscribe((message) => {
+      if (!this.spinner || !this.gideonLineOpen) return;
+
+      this.spinner.text = `${GIDEON_PREFIX}${message}`;
+    });
+  }
+
   startGideonLine(): void {
     if (this.gideonLineOpen) return;
     this.endUserLine();
 
     process.stdout.write("\n");
-    this.spinner = ora(GIDEON_PREFIX).start();
+    this.spinner = ora(`${GIDEON_PREFIX}${Activity.message}`).start();
 
     this.gideonLineOpen = true;
   }
