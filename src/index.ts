@@ -124,11 +124,14 @@ async function runCallMode(mode: RealtimeMode): Promise<void> {
   }
 }
 
-function isPromptAbort(error: any): boolean {
+export function isPromptAbort(error: any): boolean {
   return (
     error?.name === "ExitPromptError" ||
+    error?.name === "AbortPromptError" ||
+    error?.name === "AbortError" ||
     error?.code === "ERR_EOF" ||
-    error?.message?.includes("SIGINT")
+    error?.message?.includes("SIGINT") ||
+    error?.message?.includes("aborted")
   );
 }
 
@@ -156,7 +159,7 @@ export async function main() {
   process.on("SIGINT", () => {
     if (mode === null) {
       exit = true;
-      display.warn("\nCtrl+C received in the menu. Exiting Gideon.");
+      display.warn("\nExiting Gideon.");
       return;
     }
 
@@ -191,6 +194,11 @@ export async function main() {
       }
     } catch (error: any) {
       if (isPromptAbort(error)) {
+        if (mode === null) {
+          exit = true;
+          display.warn("\nExiting Gideon.");
+          continue;
+        }
         stopEverything();
         display.warn("\nBack to the menu.");
         continue;

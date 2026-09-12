@@ -2,10 +2,12 @@ import ora from "ora";
 import { Gideon } from "../agents/gideon.js";
 import { Typewriter } from "../integrations/typewritter.js";
 import { Microphone } from "../integrations/microphone.js";
-import { Console, GIDEON_LABEL } from "../utils/console.js";
+import { Console, GIDEON_LABEL, USER_LABEL } from "../utils/console.js";
 import { normalizeTextChunk } from "../utils/text.js";
 
 const ECHO_GUARD_MS = 250;
+
+type Speaker = "gideon" | "user" | null;
 
 export class RealtimeMode {
   readonly kind = "realtime" as const;
@@ -13,9 +15,9 @@ export class RealtimeMode {
   private session: any = null;
   private microphone: Microphone | null = null;
 
-  private turnHasOutput = false;
   private assistantSpeaking = false;
   private userWriteLock: Promise<void> = Promise.resolve();
+  private currentLine: Speaker = null;
 
   constructor(
     private readonly typewriter: Typewriter,
@@ -55,13 +57,8 @@ export class RealtimeMode {
     const microphone = new Microphone();
 
     await microphone.start((audio: Buffer) => {
-      if (audio.length === 0) {
-        return;
-      }
-
-      if (this.assistantSpeaking) {
-        return;
-      }
+      if (audio.length === 0) return;
+      if (this.assistantSpeaking) return;
 
       this.session.sendAudio(Microphone.toArrayBuffer(audio), {
         commit: false,
@@ -104,6 +101,8 @@ export class RealtimeMode {
     this.session = null;
   }
 
+  /* --------------------------------- Session -------------------------------- */
+
   private async createSession() {
     const session = await Gideon.connect();
     let speaking = false;
@@ -118,10 +117,8 @@ export class RealtimeMode {
     });
 
     session.transport.on("audio_transcript_delta", (event: any) => {
-      this.assistantSpeaking = true;
-
       if (!speaking) {
-        this.display.startGideonLine();
+        this.claimGideonLine();
         this.typewriter.resetColumn(GIDEON_LABEL.length);
         speaking = true;
       }
@@ -132,6 +129,7 @@ export class RealtimeMode {
 
     session.transport.on("turn_done", async () => {
       speaking = false;
+      this.currentLine = null;
 
       await this.typewriter.flush();
       this.display.endGideonLine();
@@ -146,7 +144,7 @@ export class RealtimeMode {
       "conversation.item.input_audio_transcription.delta",
       (event: any) => {
         this.enqueueUserWrite(() => {
-          this.display.startUserLine();
+          this.claimUserLine();
           this.display.write(normalizeTextChunk(event.delta));
         });
       },
@@ -154,8 +152,11 @@ export class RealtimeMode {
 
     session.transport.on(
       "conversation.item.input_audio_transcription.completed",
-      () => {
-        this.display.endUserLine();
+      (event: any) => {
+        this.enqueueUserWrite(() => {
+          this.currentLine = null;
+          this.display.endUserLine();
+        });
       },
     );
 
@@ -164,6 +165,27 @@ export class RealtimeMode {
     });
 
     return session;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                   Private                                  */
+  /* -------------------------------------------------------------------------- */
+
+  private claimGideonLine(): void {
+    if (this.currentLine !== "gideon") {
+      this.display.startGideonLine();
+      this.typewriter.resetColumn(GIDEON_LABEL.length);
+      this.currentLine = "gideon";
+    }
+  }
+
+  private async claimUserLine(): Promise<void> {
+    if (this.currentLine !== "user") {
+      await this.typewriter.flush();
+      this.display.startUserLine();
+      this.typewriter.resetColumn(USER_LABEL.length);
+      this.currentLine = "user";
+    }
   }
 
   private enqueueUserWrite(fn: () => Promise<void> | void): void {

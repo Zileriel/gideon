@@ -147,7 +147,6 @@ npm test
 - [ ] Implement task scheduler
 - [ ] Connect invoice generator tool
 - [ ] Implement mail and calendar integrations
-- [ ] Take API key as input and save it in env
 - [x] Implement console application wrapper arround gideon
 - [x] Implement realtime mode with wake word.
 - [x] Wire up the database

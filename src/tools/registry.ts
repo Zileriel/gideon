@@ -19,6 +19,7 @@ import shell from "./other/shell.js";
 /* -------------------------------------------------------------------------- */
 
 import { terminalNamespace } from "./namespaces/registry.js";
+import { computerNamespace } from "./namespaces/computer/index.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -26,11 +27,9 @@ import { terminalNamespace } from "./namespaces/registry.js";
 
 export const tools = [
   // Built-in
-  //codeInterpreter,
   fileSearch,
   imageGeneration,
   webSearch,
-  //toolSearch,
 
   // Other
   computer,
@@ -40,6 +39,8 @@ export const tools = [
   // Namespaces
   ...terminalNamespace,
 ];
+
+export const realtimeTools = [...terminalNamespace, ...computerNamespace];
 
 /* -------------------------------------------------------------------------- */
 /*                                   Utility                                  */

@@ -5,7 +5,7 @@ import {
   RunToolApprovalItem,
   type StreamRunOptions,
 } from "@openai/agents";
-import { tools } from "../tools/registry.js";
+import { realtimeTools, tools } from "../tools/registry.js";
 import { GIDEON_INSTRUCTIONS } from "../instructions/GIDEON_INTRUCTIONS.js";
 import { Designer } from "./designer.js";
 import { Coder } from "./coder.js";
@@ -35,7 +35,7 @@ export class Gideon {
   static readonly realtime = new RealtimeAgent({
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
-    tools,
+    tools: realtimeTools,
   });
 
   static readonly commands = new Map<string, string>();
