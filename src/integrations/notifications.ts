@@ -13,7 +13,7 @@ export class Notifications {
           title: options.title,
           message: options.body,
           icon: options.icon,
-          sound: options.sound ?? false,
+          sound: options.sound ?? true,
           wait: options.wait ?? false,
           appID: "Gideon",
         },

@@ -96,12 +96,16 @@ export class ScheduledTasks {
     ).run(nextRunAt, new Date().toISOString(), id);
   }
 
-  static markRun(id: string, ranAt: string): void {
+  static markRun(
+    id: string,
+    ranAt: string,
+    result: string | null = null,
+  ): void {
     Database.prepare(
       `UPDATE scheduled_tasks
-       SET last_run_at = ?, run_count = run_count + 1, updated_at = ?
-       WHERE id = ?`,
-    ).run(ranAt, new Date().toISOString(), id);
+     SET last_run_at = ?, run_count = run_count + 1, last_result = ?, updated_at = ?
+     WHERE id = ?`,
+    ).run(ranAt, result, new Date().toISOString(), id);
   }
 
   static delete(id: string): boolean {
@@ -128,6 +132,7 @@ export class ScheduledTasks {
       nextRunAt: String(row["next_run_at"]),
       lastRunAt:
         row["last_run_at"] === null ? null : String(row["last_run_at"]),
+      lastResult: String(row["last_result"]),
       runCount: Number(row["run_count"] ?? 0),
       createdAt: String(row["created_at"]),
       updatedAt: String(row["updated_at"]),

@@ -18,6 +18,8 @@ import OpenAI from "../integrations/openai.js";
 import speaker from "@audio/speaker";
 import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
 import { Scheduler } from "../integrations/scheduler.js";
+import { Notifications } from "../integrations/notifications.js";
+import { normalizeTextChunk } from "../utils/text.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -162,7 +164,21 @@ export class Gideon {
         session ? { session } : undefined,
       );
 
+      let output = "";
+      for await (const chunk of run.textStream) {
+        output += normalizeTextChunk(chunk);
+      }
+
       await run.completed;
+
+      try {
+        await Notifications.notify({
+          title: task.name ?? "Scheduled task",
+          body: output || "(no output)",
+        });
+      } catch {}
+
+      return output;
     });
 
     Scheduler.start(pollIntervalMs);

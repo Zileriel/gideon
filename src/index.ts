@@ -38,7 +38,6 @@ const BANNER = chalk.magenta.bold(`
 
 const HELP = chalk.gray(`
 Commands:
-  settings  -  Open settings (switch mode)
   exit      -  Exit Gideon
 `);
 
@@ -141,6 +140,7 @@ export function isPromptAbort(error: any): boolean {
 /* -------------------------------------------------------------------------- */
 
 export async function main() {
+  console.clear();
   console.log(BANNER);
   console.log(HELP);
 

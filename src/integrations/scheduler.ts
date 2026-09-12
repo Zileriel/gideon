@@ -12,7 +12,7 @@ import type {
 
 export type ScheduledTaskRunner = (
   task: ScheduledTaskRecord,
-) => Promise<void> | void;
+) => Promise<string | void> | string | void;
 
 const DEFAULT_POLL_INTERVAL_MS = 15_000;
 
@@ -142,12 +142,14 @@ export class Scheduler {
 
   private static async fire(task: ScheduledTaskRecord): Promise<void> {
     const scheduledFor = task.nextRunAt;
+    let result: string | null = null;
 
     if (this.runner) {
-      await this.runner(task);
+      const output = await this.runner(task);
+      result = typeof output === "string" ? output : null;
     }
 
-    ScheduledTasks.markRun(task.id, new Date().toISOString());
+    ScheduledTasks.markRun(task.id, new Date().toISOString(), result);
 
     if (task.schedule.type === "once") {
       ScheduledTasks.setStatus(task.id, "completed");

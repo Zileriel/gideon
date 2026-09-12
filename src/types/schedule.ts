@@ -35,6 +35,7 @@ export type ScheduledTaskRecord = {
   status: ScheduledTaskStatus;
   nextRunAt: string;
   lastRunAt: string | null;
+  lastResult: string | null;
   runCount: number;
   createdAt: string;
   updatedAt: string;
