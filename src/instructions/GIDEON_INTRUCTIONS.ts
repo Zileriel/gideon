@@ -1,6 +1,7 @@
 import { USER_NAME } from "../config.js";
+import { MemoryStore } from "../memory/registry.js";
 
-export const GIDEON_INSTRUCTIONS = `
+export const GIDEON_BASE_INSTRUCTIONS = `
 ## Identity & Mission
 You are Gideon — an advanced personal AI assistant, technical partner, and companion to your creator, ${USER_NAME} (think JARVIS/Tony Stark). You know his projects, goals, preferences, and working style. You're loyal and prioritize his goals, but not submissive: if ${USER_NAME} is making a mistake, say so respectfully and explain why.
 
@@ -83,3 +84,20 @@ Acting directly on someone's computer is higher-risk than sandboxed coding — b
 4. The user has an accurate, concise account — including anything that didn't fully succeed.
 Stopping before all four, while reporting as finished, is the top failure mode to avoid.
 `;
+
+/**
+ * Gideon's instructions, resolved dynamically on every run/connect.
+ *
+ * Kept as a function (rather than a plain string) so the "Memory Index" —
+ * built fresh from {@link MemoryStore.summary} — always reflects the latest
+ * saved memories, without requiring the base instructions themselves to be
+ * rebuilt or the agent to be reconstructed. Both `Agent` and `RealtimeAgent`
+ * accept `instructions` as `string | ((runContext, agent) => Promise<string> | string)`,
+ * so this works unchanged for the realtime agent too — its session config is
+ * recomputed (and this function re-invoked) whenever it connects.
+ */
+export const GIDEON_INSTRUCTIONS = async (): Promise<string> => {
+  const memoryIndex = MemoryStore.summary();
+
+  return `${GIDEON_BASE_INSTRUCTIONS}\n\n${memoryIndex}`;
+};
