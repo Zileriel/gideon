@@ -36,6 +36,7 @@ export class ChatMode {
     } catch (error: any) {
       if (!isAbortError(error)) {
         this.display.error("\nChat stream error:", error);
+        this.stop();
       }
     } finally {
       this.activeRun = null;

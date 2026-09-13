@@ -8,8 +8,6 @@ import {
 import { SHELL_NEEDS_APPROVAL } from "../../config.js";
 import { Terminal } from "../../integrations/shell.js";
 
-const cwd = process.cwd();
-
 //#region Helper Functions
 
 async function runShellCommand(
@@ -17,7 +15,7 @@ async function runShellCommand(
   action: ShellAction,
 ): Promise<ShellOutputResult> {
   const result = await Terminal.runCommand(command, {
-    cwd,
+    cwd: process.cwd(),
     timeoutMs: action.timeoutMs,
     maxOutputBytes: action.maxOutputLength,
   });

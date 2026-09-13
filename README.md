@@ -142,6 +142,7 @@ npm test
 
 ## Backlog
 
+- [ ] Replace many builtin tools with custom ones. Most of them don't work in realtime mode, however we can add a custom run subagent tool that runs an agent which does have those tools.
 - [ ] Wake mode
 - [ ] Implement memories
 - [x] Connect invoice generator tool
