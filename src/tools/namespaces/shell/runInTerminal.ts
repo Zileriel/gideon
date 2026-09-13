@@ -14,13 +14,13 @@ export default tool({
       .string()
       .optional()
       .describe(
-        "The directory in which to run the command. If omitted, uses the default working directory.",
+        "The directory in which to run the command. If omitted, uses the current working directory.",
       ),
     mode: z
       .enum(["sync", "async"])
       .optional()
       .describe(
-        "Whether to wait for the command to finish ('sync') or run it in the background ('async'). If omitted, uses the default mode.",
+        "Whether to wait for the command to finish ('sync') or run it in the background ('async').",
       ),
     timeoutMs: z
       .int()
@@ -76,17 +76,7 @@ export default tool({
 
       return {
         success: true,
-        data: {
-          terminalId: terminal.id,
-          status: terminal.status,
-          exitCode: terminal.exitCode,
-          signal: terminal.signal,
-          pid: terminal.pid,
-          command: terminal.command,
-          cwd: terminal.cwd,
-          startedAt: terminal.startedAt,
-          finishedAt: terminal.finishedAt,
-        },
+        data: terminal,
       };
     } catch (error) {
       return {

@@ -1,19 +1,19 @@
 /* -------------------------------------------------------------------------- */
 /*                                    Tools                                   */
 /* -------------------------------------------------------------------------- */
-import { updateStatus } from "./updateStatus.js";
 
-/* --------------------------------- Builtin -------------------------------- */
-import codeInterpreter from "./builtin/codeInterpreter.js";
-import fileSearch from "./builtin/fileSearch.js";
-import imageGeneration from "./builtin/imageGeneration.js";
-import webSearch from "./builtin/webSearch.js";
-import toolSearch from "./builtin/toolSearch.js";
+/* --------------------------------- OpenAI -------------------------------- */
+import codeInterpreter from "./openai/codeInterpreter.js";
+import fileSearch from "./openai/fileSearch.js";
+import imageGeneration from "./openai/imageGeneration.js";
+import webSearch from "./openai/webSearch.js";
+import toolSearch from "./openai/toolSearch.js";
 
 /* ---------------------------------- Other --------------------------------- */
 import computer from "./other/computer.js";
 import editor from "./other/editor.js";
-import shell from "./other/shell.js";
+import images from "./other/images.js";
+import status from "./other/status.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                 Namespaces                                 */
@@ -39,15 +39,13 @@ export const tools = [
   // Other
   computer,
   editor,
-  shell,
+  status,
 
   // Namespaces
   ...terminalNamespace,
   ...gmailNamespace,
   ...schedulerNamespace,
   ...invoiceNamespace,
-
-  updateStatus,
 ];
 
 export const realtimeTools = [
@@ -56,8 +54,12 @@ export const realtimeTools = [
   ...gmailNamespace,
   ...schedulerNamespace,
   ...invoiceNamespace,
-  updateStatus,
+
+  status,
+  images,
 ];
+
+export const coderTools = [codeInterpreter, editor, ...terminalNamespace];
 
 /* -------------------------------------------------------------------------- */
 /*                                   Utility                                  */

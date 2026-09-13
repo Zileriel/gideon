@@ -1,6 +1,8 @@
 import OpenAIClient from "openai";
 import fs from "node:fs";
 import type { FilePurpose } from "openai/resources";
+import { IMAGES_PATH, IMAGE_GENERATION_MODEL } from "../config.js";
+import path from "node:path";
 
 export default class OpenAI {
   private static readonly client = new OpenAIClient();
@@ -66,5 +68,30 @@ export default class OpenAI {
 
   static async createVectorStore(name: string) {
     return await this.vectorStores.create({ name });
+  }
+
+  static async generateImage(prompt: string, model = IMAGE_GENERATION_MODEL) {
+    const result = await this.client.images.generate({
+      model,
+      prompt,
+    });
+
+    const buffer = result.data?.[0]?.b64_json;
+
+    if (!buffer) {
+      throw new Error("Image generation returned no image data.");
+    }
+
+    const image = Buffer.from(buffer, "base64");
+
+    const filePath = path.join(IMAGES_PATH, `gideon-${Date.now()}.png`);
+
+    fs.mkdirSync(IMAGES_PATH, { recursive: true });
+    fs.writeFileSync(filePath, image);
+
+    return {
+      image,
+      path: filePath,
+    };
   }
 }

@@ -43,8 +43,21 @@ export class Gideon {
 
   static readonly commands = new Map<string, string>();
 
-  private static audioQueue: Buffer[] = [];
-  private static isPlayingAudio = false;
+  private static _audioQueue: Buffer[] = [];
+  private static _isPlayingAudio = false;
+  private static _activeRealtimeSession: RealtimeSession<unknown> | null = null;
+
+  /* -------------------------------------------------------------------------- */
+  /*                              Getters / Setters                             */
+  /* -------------------------------------------------------------------------- */
+
+  static get realtimeSession() {
+    return this._activeRealtimeSession;
+  }
+
+  static set realtimeSession(session) {
+    this._activeRealtimeSession = session;
+  }
 
   /* -------------------------------------------------------------------------- */
   /*                                   Methods                                  */
@@ -65,8 +78,6 @@ export class Gideon {
   }
 
   static async run(prompt: string, options = {}) {
-    /* ---------------------------------- Setup --------------------------------- */
-
     const controller = new AbortController();
 
     const sessionOptions: StreamRunOptions = {
@@ -88,8 +99,6 @@ export class Gideon {
     let stream = await run(this.agent, resolvedPrompt, sessionOptions);
 
     let state = stream.state;
-
-    /* --------------------------------- Methods -------------------------------- */
 
     const approve = async (interruption: RunToolApprovalItem) => {
       state.approve(interruption);
@@ -142,6 +151,7 @@ export class Gideon {
       transport: "websocket",
     });
 
+    this.realtimeSession = session;
     return session;
   }
 
@@ -149,10 +159,6 @@ export class Gideon {
   /*                                  Scheduler                                 */
   /* -------------------------------------------------------------------------- */
 
-  /**
-   * Wire the persisted task scheduler up to this agent and start polling.
-   * Safe to call once at process startup; a no-op if already started.
-   */
   static startScheduler(pollIntervalMs?: number) {
     Scheduler.setRunner(async (task) => {
       const session = task.sessionId
@@ -234,15 +240,15 @@ export class Gideon {
   });
 
   static queueAudio(buffer: Buffer) {
-    this.audioQueue.push(buffer);
+    this._audioQueue.push(buffer);
 
-    if (!this.isPlayingAudio) {
-      this.processAudioQueue();
+    if (!this._isPlayingAudio) {
+      this.process_audioQueue();
     }
   }
 
   static async waitForAudio() {
-    while (this.isPlayingAudio || this.audioQueue.length > 0) {
+    while (this._isPlayingAudio || this._audioQueue.length > 0) {
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
 
@@ -255,12 +261,12 @@ export class Gideon {
   /*                                   Private                                  */
   /* -------------------------------------------------------------------------- */
 
-  private static async processAudioQueue() {
-    this.isPlayingAudio = true;
+  private static async process_audioQueue() {
+    this._isPlayingAudio = true;
 
     try {
-      while (this.audioQueue.length > 0) {
-        const chunk = this.audioQueue.shift();
+      while (this._audioQueue.length > 0) {
+        const chunk = this._audioQueue.shift();
 
         if (!chunk) continue;
 
@@ -279,7 +285,7 @@ export class Gideon {
         }
       }
     } finally {
-      this.isPlayingAudio = false;
+      this._isPlayingAudio = false;
     }
   }
 

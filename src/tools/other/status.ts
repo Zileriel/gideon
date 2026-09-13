@@ -1,8 +1,8 @@
 import { tool } from "@openai/agents";
 import { z } from "zod";
-import { Activity } from "../utils/activity.js";
+import { Activity } from "../../utils/activity.js";
 
-export const updateStatus = tool({
+export default tool({
   name: "update_status",
 
   description:
@@ -15,6 +15,8 @@ export const updateStatus = tool({
   execute: async ({ message }) => {
     Activity.update(message);
 
-    return "Status update displayed.";
+    return {
+      success: true,
+    };
   },
 });

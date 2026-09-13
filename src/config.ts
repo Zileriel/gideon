@@ -1,5 +1,6 @@
 import os from "node:os";
 import path from "node:path";
+import fs from "fs";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
@@ -7,7 +8,7 @@ import path from "node:path";
 
 /* --------------------------------- Openai --------------------------------- */
 export const OPENAI_DEFAULT_MODEL = "gpt-5.6-luna";
-export const IMAGE_GENERATION_MODEL = "gpt-image-2";
+export const IMAGE_GENERATION_MODEL = "gpt-image-2.5-flare";
 export const ROUTER_MODEL = "gpt-5-nano";
 
 /* -------------------------------- Anthropic ------------------------------- */
@@ -43,3 +44,9 @@ export const DATABASE_PATH =
 /* -------------------------------------------------------------------------- */
 
 export const SESSION_TITLE_MAX_LENGTH = 60;
+
+/* -------------------------------------------------------------------------- */
+/*                                   Images                                   */
+/* -------------------------------------------------------------------------- */
+
+export const IMAGES_PATH = path.join(os.homedir(), ".gideon", "images");

@@ -1,5 +1,5 @@
 import { tool } from "@openai/agents";
-import { z } from "zod";
+import { success, z } from "zod";
 
 import { mouse, Point, resolveButton } from "../../shared/computer.js";
 

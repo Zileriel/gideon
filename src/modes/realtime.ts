@@ -1,6 +1,5 @@
 import ora from "ora";
 import { Gideon } from "../agents/gideon.js";
-import { Typewriter } from "../integrations/typewritter.js";
 import { Microphone } from "../integrations/microphone.js";
 import { Console, GIDEON_LABEL, USER_LABEL } from "../utils/console.js";
 import { normalizeTextChunk } from "../utils/text.js";
@@ -19,10 +18,7 @@ export class RealtimeMode {
   private userWriteLock: Promise<void> = Promise.resolve();
   private currentLine: Speaker = null;
 
-  constructor(
-    private readonly typewriter: Typewriter,
-    private readonly display: Console,
-  ) {}
+  constructor(private readonly display: Console) {}
 
   get isConnected(): boolean {
     return this.session !== null;
@@ -90,7 +86,6 @@ export class RealtimeMode {
 
     await turnComplete;
     await Gideon.waitForAudio();
-    await this.typewriter.flush();
   }
 
   close(): void {
@@ -119,19 +114,17 @@ export class RealtimeMode {
     session.transport.on("audio_transcript_delta", (event: any) => {
       if (!speaking) {
         this.claimGideonLine();
-        this.typewriter.resetColumn(GIDEON_LABEL.length);
         speaking = true;
       }
 
       this.display.stopGideonSpinner();
-      this.typewriter.write(normalizeTextChunk(event.delta));
+      this.display.write(normalizeTextChunk(event.delta));
     });
 
     session.transport.on("turn_done", async () => {
       speaking = false;
       this.currentLine = null;
 
-      await this.typewriter.flush();
       this.display.endGideonLine();
 
       await Gideon.waitForAudio();
@@ -174,16 +167,13 @@ export class RealtimeMode {
   private claimGideonLine(): void {
     if (this.currentLine !== "gideon") {
       this.display.startGideonLine();
-      this.typewriter.resetColumn(GIDEON_LABEL.length);
       this.currentLine = "gideon";
     }
   }
 
   private async claimUserLine(): Promise<void> {
     if (this.currentLine !== "user") {
-      await this.typewriter.flush();
       this.display.startUserLine();
-      this.typewriter.resetColumn(USER_LABEL.length);
       this.currentLine = "user";
     }
   }

@@ -2,7 +2,6 @@ import inquirer from "inquirer";
 import chalk from "chalk";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
-import { Typewriter } from "./integrations/typewritter.js";
 import { Console, PROMPT_PREFIX } from "./utils/console.js";
 import { ChatMode } from "./modes/chat.js";
 import { RealtimeMode } from "./modes/realtime.js";
@@ -143,7 +142,6 @@ export async function main() {
 
   Gideon.startScheduler();
 
-  const typewriter = new Typewriter(50);
   const display = new Console();
 
   let mode: Mode | null = null;
@@ -152,7 +150,7 @@ export async function main() {
   const stopEverything = () => {
     if (mode instanceof ChatMode) mode.stop();
     if (mode instanceof RealtimeMode) mode.close();
-    typewriter.cancel();
+
     display.stopGideonSpinner();
     mode = null;
   };
@@ -179,14 +177,14 @@ export async function main() {
       }
 
       if (choice === "chat") {
-        mode = new ChatMode(typewriter, display);
+        mode = new ChatMode(display);
         await runChatMode(mode);
         stopEverything();
         continue;
       }
 
       if (choice === "call") {
-        mode = new RealtimeMode(typewriter, display);
+        mode = new RealtimeMode(display);
         await mode.connect();
         await mode.startCall();
         await runCallMode(mode);

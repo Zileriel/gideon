@@ -3,8 +3,6 @@ import { z } from "zod";
 
 import { keyboard, resolveKey } from "../../shared/computer.js";
 
-type Key = NonNullable<ReturnType<typeof resolveKey>>;
-
 export default tool({
   name: "keypress",
 
@@ -21,34 +19,17 @@ export default tool({
   }),
 
   execute: async ({ keys }) => {
-    const resolved = keys
-      .map(resolveKey)
-      .filter((key): key is Key => key !== undefined);
+    const resolved = keys.map(resolveKey);
 
-    if (resolved.length === 0) {
-      return {
-        success: false,
-      };
+    const last = resolved[resolved.length - 1];
+    if (resolved.length === 1 && last !== undefined) {
+      await keyboard.pressKey(last);
+      await keyboard.releaseKey(last);
+      return;
     }
 
-    if (resolved.length === 1) {
-      const key = resolved[0]!;
-
-      await keyboard.pressKey(key);
-      await keyboard.releaseKey(key);
-
-      return {
-        success: true,
-      };
-    }
-
-    for (const key of resolved) {
-      await keyboard.pressKey(key);
-    }
-
-    for (const key of [...resolved].reverse()) {
-      await keyboard.releaseKey(key);
-    }
+    for (const key of resolved) await keyboard.pressKey(key);
+    for (const key of [...resolved].reverse()) await keyboard.releaseKey(key);
 
     return {
       success: true,

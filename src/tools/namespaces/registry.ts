@@ -2,10 +2,10 @@ import { toolNamespace } from "@openai/agents";
 
 /* -------------------------------- Terminal -------------------------------- */
 
-import getTerminalOutput from "./terminal/getTerminalOutput.js";
-import killTerminal from "./terminal/killTerminal.js";
-import runInTerminal from "./terminal/runInTerminal.js";
-import sendToTerminal from "./terminal/sendToTerminal.js";
+import getTerminalOutput from "./shell/getTerminalOutput.js";
+import killTerminal from "./shell/killTerminal.js";
+import runInTerminal from "./shell/runInTerminal.js";
+import sendToTerminal from "./shell/sendToTerminal.js";
 
 /* ---------------------------------- Gmail ---------------------------------- */
 
