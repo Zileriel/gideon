@@ -1,5 +1,5 @@
 import { tool } from "@openai/agents";
-import { success, z } from "zod";
+import { z } from "zod";
 import screenshotDesktop from "screenshot-desktop";
 import { Gideon } from "../../../agents/gideon.js";
 
@@ -13,13 +13,13 @@ export default tool({
 
   execute: async () => {
     const buffer = await screenshotDesktop({ format: "png" });
-    const image = buffer.toString("base64");
+
+    const image = `data:image/png;base64,${buffer.toString("base64")}`;
 
     Gideon.realtimeSession?.addImage(image);
 
     return {
       success: true,
-      image,
     };
   },
 });
