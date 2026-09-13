@@ -20,6 +20,7 @@ import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
 import { Scheduler } from "../integrations/scheduler.js";
 import { Notifications } from "../integrations/notifications.js";
 import { normalizeTextChunk } from "../utils/text.js";
+import { Github } from "../integrations/mcp/github.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -35,6 +36,7 @@ export class Gideon {
       reasoning: { effort: "low", summary: "concise" },
     },
     tools,
+    mcpServers: [Github.server],
     handoffs: [Coder, Designer],
   });
 

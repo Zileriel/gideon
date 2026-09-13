@@ -6,6 +6,8 @@ import { Console, PROMPT_PREFIX } from "./utils/console.js";
 import { ChatMode } from "./modes/chat.js";
 import { RealtimeMode } from "./modes/call.js";
 import { Gideon } from "./agents/gideon.js";
+import { Github } from "./integrations/mcp/github.js";
+import { OpenPencil } from "./integrations/mcp/open-pencil.js";
 export { normalizeTextChunk } from "./utils/text.js";
 
 /* -------------------------------------------------------------------------- */
@@ -139,6 +141,13 @@ export async function main() {
   console.clear();
   console.log(BANNER);
   console.log(HELP);
+
+  try {
+    await Github.connect();
+    await OpenPencil.connect();
+  } catch (e) {
+    console.warn("MCP Server unavailable: " + e);
+  }
 
   Gideon.startScheduler();
 

@@ -64,11 +64,19 @@ const OPENPENCIL_TOOLS = [
   "export_image",
 ] as const;
 
-export const OpenPencil = new MCPServerStdio({
-  name: "OpenPencil",
-  fullCommand: "npx openpencil-mcp",
+export class OpenPencil {
+  static get server() {
+    return new MCPServerStdio({
+      name: "OpenPencil",
+      fullCommand: "npx openpencil-mcp",
 
-  toolFilter: createMCPToolStaticFilter({
-    allowed: [...OPENPENCIL_TOOLS],
-  }),
-});
+      toolFilter: createMCPToolStaticFilter({
+        allowed: [...OPENPENCIL_TOOLS],
+      }),
+    });
+  }
+
+  static async connect() {
+    await this.server.connect();
+  }
+}
