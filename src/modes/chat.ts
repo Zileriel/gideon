@@ -33,6 +33,10 @@ export class ChatMode {
             Activity.update(data.delta);
           }
 
+          if (data.type === "response.output_item.done") {
+            this.display.write("\n");
+          }
+
           if (data.type === "response.output_text.delta") {
             this.display.stopGideonSpinner();
             this.display.write(data.delta);

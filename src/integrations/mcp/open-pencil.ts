@@ -68,7 +68,7 @@ export class OpenPencil {
   static get server() {
     return new MCPServerStdio({
       name: "OpenPencil",
-      fullCommand: "npx openpencil-mcp",
+      fullCommand: "npx --quiet openpencil-mcp",
 
       toolFilter: createMCPToolStaticFilter({
         allowed: [...OPENPENCIL_TOOLS],

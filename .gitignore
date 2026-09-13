@@ -145,3 +145,4 @@ dist
 
 credentials/
 data/gmail-token.json
+data/github-token.json

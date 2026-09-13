@@ -21,6 +21,7 @@ import { Scheduler } from "../integrations/scheduler.js";
 import { Notifications } from "../integrations/notifications.js";
 import { normalizeTextChunk } from "../utils/text.js";
 import { Github } from "../integrations/mcp/github.js";
+import { OpenPencil } from "../integrations/mcp/open-pencil.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */

@@ -8,6 +8,7 @@ import { RealtimeMode } from "./modes/call.js";
 import { Gideon } from "./agents/gideon.js";
 import { Github } from "./integrations/mcp/github.js";
 import { OpenPencil } from "./integrations/mcp/open-pencil.js";
+import ora from "ora";
 export { normalizeTextChunk } from "./utils/text.js";
 
 /* -------------------------------------------------------------------------- */
@@ -142,11 +143,13 @@ export async function main() {
   console.log(BANNER);
   console.log(HELP);
 
+  const connected = ora("Connecting to mcp servers...").start();
   try {
     await Github.connect();
     await OpenPencil.connect();
+    connected.succeed("Connected.\n");
   } catch (e) {
-    console.warn("MCP Server unavailable: " + e);
+    connected.fail(`One or more MCP servers are unavailable. ${e}\n`);
   }
 
   Gideon.startScheduler();
