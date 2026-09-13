@@ -13,7 +13,7 @@ import toolSearch from "./openai/toolSearch.js";
 import computer from "./other/computer.js";
 import editor from "./other/editor.js";
 import images from "./other/images.js";
-import status from "./other/status.js";
+import agent from "./other/agent.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                 Namespaces                                 */
@@ -39,7 +39,7 @@ export const tools = [
   // Other
   computer,
   editor,
-  status,
+  //status,
 
   // Namespaces
   ...terminalNamespace,
@@ -55,8 +55,8 @@ export const realtimeTools = [
   ...schedulerNamespace,
   ...invoiceNamespace,
 
-  status,
   images,
+  agent,
 ];
 
 export const coderTools = [codeInterpreter, editor, ...terminalNamespace];

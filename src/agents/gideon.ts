@@ -31,6 +31,9 @@ export class Gideon {
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
     model: OPENAI_DEFAULT_MODEL,
+    modelSettings: {
+      reasoning: { effort: "low", summary: "concise" },
+    },
     tools,
     handoffs: [Coder, Designer],
   });

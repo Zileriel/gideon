@@ -1,7 +1,7 @@
 import ora from "ora";
 import { Gideon } from "../agents/gideon.js";
 import { Microphone } from "../integrations/microphone.js";
-import { Console, GIDEON_LABEL, USER_LABEL } from "../utils/console.js";
+import { Console } from "../utils/console.js";
 import { normalizeTextChunk } from "../utils/text.js";
 
 const ECHO_GUARD_MS = 250;
@@ -136,8 +136,8 @@ export class RealtimeMode {
     session.transport.on(
       "conversation.item.input_audio_transcription.delta",
       (event: any) => {
-        this.enqueueUserWrite(() => {
-          this.claimUserLine();
+        this.enqueueUserWrite(async () => {
+          await this.claimUserLine();
           this.display.write(normalizeTextChunk(event.delta));
         });
       },

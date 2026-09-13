@@ -1,6 +1,10 @@
 import { Gideon } from "../agents/gideon.js";
+import { Activity } from "../utils/activity.js";
 import { Console } from "../utils/console.js";
-import { MemorySession } from "@openai/agents";
+import {
+  isOpenAIResponsesRawModelStreamEvent,
+  MemorySession,
+} from "@openai/agents";
 
 type ActiveRun = Awaited<ReturnType<typeof Gideon.run>>;
 
@@ -18,9 +22,22 @@ export class ChatMode {
 
     this.display.startGideonLine();
     try {
-      for await (const chunk of runResult.textStream) {
-        this.display.stopGideonSpinner();
-        process.stdout.write(chunk);
+      for await (const event of runResult.stream) {
+        if (
+          event.type === "raw_model_stream_event" &&
+          isOpenAIResponsesRawModelStreamEvent(event)
+        ) {
+          const data = event.data.event;
+
+          if (data.type === "response.reasoning_summary_text.delta") {
+            Activity.update(data.delta);
+          }
+
+          if (data.type === "response.output_text.delta") {
+            this.display.stopGideonSpinner();
+            this.display.write(data.delta);
+          }
+        }
       }
 
       await runResult.completed;

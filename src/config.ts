@@ -1,6 +1,5 @@
 import os from "node:os";
 import path from "node:path";
-import fs from "fs";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
@@ -50,3 +49,9 @@ export const SESSION_TITLE_MAX_LENGTH = 60;
 /* -------------------------------------------------------------------------- */
 
 export const IMAGES_PATH = path.join(os.homedir(), ".gideon", "images");
+
+/* -------------------------------------------------------------------------- */
+/*                                    Other                                   */
+/* -------------------------------------------------------------------------- */
+
+export const USER_NAME = "Herkus";
