@@ -20,6 +20,11 @@ import { Notifications } from "../integrations/notifications.js";
 import { normalizeTextChunk } from "../utils/text.js";
 import { Github } from "../integrations/mcp/github.js";
 import { CoderHandoff, DesignerHandoff } from "./router.js";
+import type {
+  CreateMemoryOptions,
+  ListMemoriesOptions,
+} from "../types/memory.js";
+import { MemoryStore } from "../memory/registry.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -216,6 +221,30 @@ export class Gideon {
 
   static renameSession(sessionId: string, title: string | null) {
     SessionStore.rename(sessionId, title);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                    Memory                                  */
+  /* -------------------------------------------------------------------------- */
+
+  static createMemory(options: CreateMemoryOptions) {
+    return MemoryStore.create(options);
+  }
+
+  static getMemory(memoryId: string) {
+    return MemoryStore.get(memoryId);
+  }
+
+  static findMemories(query: string, limit?: number) {
+    return MemoryStore.find(query, limit);
+  }
+
+  static deleteMemory(memoryId: string) {
+    return MemoryStore.delete(memoryId);
+  }
+
+  static listMemories(options?: ListMemoriesOptions) {
+    return MemoryStore.list(options);
   }
 
   /* -------------------------------------------------------------------------- */

@@ -115,9 +115,25 @@ import { getSummonerByPuuid } from "./riot/summoner/get-summoner-by-puiid.js";
 import { getFreeChampionRotation } from "./riot/get-free-champion-rotation.js";
 import { getLeagueServerStatus } from "./riot/get-league-server-status.js";
 
+/* --------------------------------- Memory ---------------------------------- */
+
+import createMemory from "./memory/create-memory.js";
+import getMemory from "./memory/get-memory.js";
+import findMemories from "./memory/find-memories.js";
+import deleteMemory from "./memory/delete-memory.js";
+
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
 /* -------------------------------------------------------------------------- */
+
+export const memoryNamespace = toolNamespace({
+  name: "memory",
+
+  description:
+    "Tools for managing Gideon's persistent, cross-session memory store: creating, fetching, searching, and deleting saved memories. A short index of memory summaries is already provided as context on every turn — use these tools to load full details or to save/remove memories.",
+
+  tools: [createMemory, getMemory, findMemories, deleteMemory],
+});
 
 export const riotNamespace = toolNamespace({
   name: "riot",

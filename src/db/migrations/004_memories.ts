@@ -6,9 +6,8 @@ export const migration: Migration = {
   up: `
     CREATE TABLE memories (
       id         TEXT PRIMARY KEY,
-      content    TEXT NOT NULL,
       summary    TEXT NOT NULL,
-      tags       TEXT NOT NULL DEFAULT '[]',
+      content    TEXT NOT NULL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );

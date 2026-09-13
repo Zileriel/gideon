@@ -143,7 +143,7 @@ npm test
 ## Backlog
 
 - [ ] Wake mode
-- [ ] Implement memories
+- [x] Implement memories
 - [x] Connect invoice generator tool
 - [x] Add TTS and STT tools
 - [x] Implement task scheduler
