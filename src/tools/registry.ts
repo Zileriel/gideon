@@ -24,6 +24,7 @@ import { computerNamespace } from "./namespaces/registry.js";
 import { gmailNamespace } from "./namespaces/registry.js";
 import { schedulerNamespace } from "./namespaces/registry.js";
 import { invoiceNamespace } from "./namespaces/registry.js";
+import { riotNamespace } from "./namespaces/registry.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -46,6 +47,7 @@ export const tools = [
   ...gmailNamespace,
   ...schedulerNamespace,
   ...invoiceNamespace,
+  ...riotNamespace,
 ];
 
 export const realtimeTools = [
@@ -54,6 +56,7 @@ export const realtimeTools = [
   ...gmailNamespace,
   ...schedulerNamespace,
   ...invoiceNamespace,
+  ...riotNamespace,
 
   images,
   agent,

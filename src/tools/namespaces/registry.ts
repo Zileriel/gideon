@@ -54,7 +54,13 @@ import getFilter from "./gmail/getFilter.js";
 import createFilter from "./gmail/createFilter.js";
 import deleteFilter from "./gmail/deleteFilter.js";
 import getGmailProfile from "./gmail/getGmailProfile.js";
+
+/* -------------------------------- Invoices -------------------------------- */
+
 import generateInvoice from "./invoices/generateInvoice.js";
+
+/* -------------------------------- Scheduler ------------------------------- */
+
 import scheduleTask from "./scheduler/scheduleTask.js";
 import listScheduledTasks from "./scheduler/listScheduledTasks.js";
 import getScheduledTask from "./scheduler/getScheduledTask.js";
@@ -63,6 +69,9 @@ import resumeScheduledTask from "./scheduler/resumeScheduledTask.js";
 import cancelScheduledTask from "./scheduler/cancelScheduledTask.js";
 import deleteScheduledTask from "./scheduler/deleteScheduledTask.js";
 import runScheduledTaskNow from "./scheduler/runScheduledTaskNow.js";
+
+/* -------------------------------- Computer -------------------------------- */
+
 import screenshot from "./computer/screenshot.js";
 import click from "./computer/click.js";
 import doubleClick from "./computer/doubleClick.js";
@@ -73,9 +82,87 @@ import move from "./computer/move.js";
 import keypress from "./computer/keypress.js";
 import drag from "./computer/drag.js";
 
+/* ---------------------------------- Riot ---------------------------------- */
+
+import { getAccountByPuuid } from "./riot/account/get-account-by-puiid.js";
+import { getAccountByRiotId } from "./riot/account/get-account-by-riot-id.js";
+import { getAccountRegionByGame } from "./riot/account/get-account-region-by-game.js";
+import { getAllChallengeConfigurations } from "./riot/challanges/get-all-challange-configurations.js";
+import { getChallengeConfiguration } from "./riot/challanges/get-challange-configuration.js";
+import { getChallengeLeaderboard } from "./riot/challanges/get-challange-leaderboard.js";
+import { getChallengePercentiles } from "./riot/challanges/get-challange-percentiles.js";
+import { getChallengePercentilesByChallenge } from "./riot/challanges/get-challange-percentiles-by-challange.js";
+import { getPlayerChallenges } from "./riot/challanges/get-player-challanges.js";
+import { getAllClashTournaments } from "./riot/clash/get-all-clash-tournaments.js";
+import { getClashTeam } from "./riot/clash/get-clash-team.js";
+import { getClashTournamentByTeam } from "./riot/clash/get-clash-tournament-by-team.js";
+import { getClashTournament } from "./riot/clash/get-clash-tournament.js";
+import { getPlayerClashInformation } from "./riot/clash/get-player-clash-information.js";
+import { getPlayerChampionMasteries } from "./riot/mastery/get-player-champion-masteries.js";
+import { getPlayerChampionMastery } from "./riot/mastery/get-player-champion-mastery.js";
+import { getPlayerChampionMasteryScore } from "./riot/mastery/get-player-champion-mastery-score.js";
+import { getPlayerTopChampionMasteries } from "./riot/mastery/get-player-top-champion-masteries.js";
+import { getActiveGame } from "./riot/matches/get-active-game.js";
+import { getMatchDetails } from "./riot/matches/get-match-details.js";
+import { getMatchHistory } from "./riot/matches/get-match-history.js";
+import { getMatchTimeline } from "./riot/matches/get-match-timeline.js";
+import { getChallengerLeague } from "./riot/ranked/get-challanger-league.js";
+import { getGrandmasterLeague } from "./riot/ranked/get-grandmaster-league.js";
+import { getMasterLeague } from "./riot/ranked/get-master-league.js";
+import { getLeagueEntriesByRank } from "./riot/ranked/get-league-entries-by-rank.js";
+import { getPlayerLeagueEntries } from "./riot/ranked/get-player-league-entries.js";
+import { getSummonerByPuuid } from "./riot/summoner/get-summoner-by-puiid.js";
+import { getFreeChampionRotation } from "./riot/get-free-champion-rotation.js";
+import { getLeagueServerStatus } from "./riot/get-league-server-status.js";
+
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
 /* -------------------------------------------------------------------------- */
+
+export const riotNamespace = toolNamespace({
+  name: "riot",
+  description:
+    "Access Riot Games APIs and League of Legends data. Use this namespace to look up Riot accounts, player profiles, ranked statistics, match history, match details and timelines, active games, champion mastery, challenges, Clash information, server status, and free champion rotations.",
+  tools: [
+    getAccountByPuuid,
+    getAccountByRiotId,
+    getAccountRegionByGame,
+
+    getAllChallengeConfigurations,
+    getChallengeConfiguration,
+    getChallengeLeaderboard,
+    getChallengePercentiles,
+    getChallengePercentilesByChallenge,
+    getPlayerChallenges,
+
+    getAllClashTournaments,
+    getClashTeam,
+    getClashTournamentByTeam,
+    getClashTournament,
+    getPlayerClashInformation,
+
+    getPlayerChampionMasteries,
+    getPlayerChampionMastery,
+    getPlayerChampionMasteryScore,
+    getPlayerTopChampionMasteries,
+
+    getActiveGame,
+    getMatchDetails,
+    getMatchHistory,
+    getMatchTimeline,
+
+    getChallengerLeague,
+    getGrandmasterLeague,
+    getMasterLeague,
+    getLeagueEntriesByRank,
+    getPlayerLeagueEntries,
+
+    getSummonerByPuuid,
+
+    getFreeChampionRotation,
+    getLeagueServerStatus,
+  ],
+});
 
 export const terminalNamespace = toolNamespace({
   name: "execution",

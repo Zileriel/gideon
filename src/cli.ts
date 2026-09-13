@@ -1,3 +1,4 @@
+import "dotenv/config";
 import inquirer from "inquirer";
 import chalk from "chalk";
 import { createInterface } from "node:readline";
