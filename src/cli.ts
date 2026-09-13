@@ -4,7 +4,7 @@ import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { Console, PROMPT_PREFIX } from "./utils/console.js";
 import { ChatMode } from "./modes/chat.js";
-import { RealtimeMode } from "./modes/realtime.js";
+import { RealtimeMode } from "./modes/call.js";
 import { Gideon } from "./agents/gideon.js";
 export { normalizeTextChunk } from "./utils/text.js";
 
