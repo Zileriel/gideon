@@ -7,8 +7,6 @@ import {
 } from "@openai/agents";
 import { realtimeTools, tools } from "../tools/registry.js";
 import { GIDEON_INSTRUCTIONS } from "../instructions/GIDEON_INTRUCTIONS.js";
-import { Designer } from "./designer.js";
-import { Coder } from "./coder.js";
 import {
   SessionStore,
   type CreateSessionOptions,
@@ -21,7 +19,7 @@ import { Scheduler } from "../integrations/scheduler.js";
 import { Notifications } from "../integrations/notifications.js";
 import { normalizeTextChunk } from "../utils/text.js";
 import { Github } from "../integrations/mcp/github.js";
-import { OpenPencil } from "../integrations/mcp/open-pencil.js";
+import { CoderHandoff, DesignerHandoff } from "./router.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -38,7 +36,7 @@ export class Gideon {
     },
     tools,
     mcpServers: [Github.server],
-    handoffs: [Coder, Designer],
+    handoffs: [CoderHandoff, DesignerHandoff],
   });
 
   static readonly realtime = new RealtimeAgent({
