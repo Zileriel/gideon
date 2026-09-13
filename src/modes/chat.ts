@@ -19,6 +19,7 @@ export class ChatMode {
   async send(prompt: string): Promise<void> {
     const runResult = await Gideon.run(prompt, { session: this.session });
     this.activeRun = runResult;
+    let needsTextSeparator = false;
 
     this.display.startGideonLine();
     try {
@@ -33,12 +34,21 @@ export class ChatMode {
             Activity.update(data.delta);
           }
 
-          if (data.type === "response.output_item.done") {
-            this.display.write("\n");
+          if (
+            data.type === "response.output_item.done" &&
+            data.item.type === "function_call"
+          ) {
+            needsTextSeparator = true;
           }
 
           if (data.type === "response.output_text.delta") {
             this.display.stopGideonSpinner();
+
+            if (needsTextSeparator) {
+              this.display.write("\n");
+              needsTextSeparator = false;
+            }
+
             this.display.write(data.delta);
           }
         }
