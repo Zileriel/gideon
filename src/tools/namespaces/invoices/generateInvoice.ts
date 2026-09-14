@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
+import { INVOICES_PATH } from "../../../config.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -148,7 +149,7 @@ export default tool({
     $(".suma").text(total.toFixed(2));
 
     const resolvedOutputPath = path.join(
-      "C:\\Users\\MyPc\\Downloads",
+      INVOICES_PATH,
       `invoice-${invoiceNumber}.html`,
     );
 

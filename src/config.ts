@@ -35,8 +35,7 @@ export const SHELL_NEEDS_APPROVAL = false;
 /*                                  Database                                  */
 /* -------------------------------------------------------------------------- */
 
-export const DATABASE_PATH =
-  process.env.GIDEON_DB_PATH ?? path.join(os.homedir(), ".gideon", "gideon.db");
+export const DATABASE_PATH = path.join(os.homedir(), ".gideon", "gideon.db");
 
 /* -------------------------------------------------------------------------- */
 /*                                  Sessions                                  */
@@ -49,6 +48,12 @@ export const SESSION_TITLE_MAX_LENGTH = 60;
 /* -------------------------------------------------------------------------- */
 
 export const IMAGES_PATH = path.join(os.homedir(), ".gideon", "images");
+
+/* -------------------------------------------------------------------------- */
+/*                                  Invoices                                  */
+/* -------------------------------------------------------------------------- */
+
+export const INVOICES_PATH = path.join(os.homedir(), ".gideon", "invoices");
 
 /* -------------------------------------------------------------------------- */
 /*                                    Other                                   */
