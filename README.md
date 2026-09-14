@@ -142,10 +142,10 @@ npm test
 
 ## Backlog
 
-- [ ] Implement context
 - [ ] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.
-- [ ] Task planning tool (done / in progress / next / blocked)
 - [ ] Add a retry implementation upon reaching rate limits, use ('retry-after-ms') property.
+- [x] Implement context
+- [x] Task planning tool (done / in progress / next / blocked)
 - [x] Implement memories
 - [x] Connect invoice generator tool
 - [x] Add TTS and STT tools
