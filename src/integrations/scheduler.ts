@@ -5,6 +5,7 @@ import type {
   ListScheduledTasksOptions,
   ScheduledTaskRecord,
 } from "../types/schedule.js";
+import { isRateLimitError, openaiError } from "../utils/error.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Scheduler                                 */
@@ -132,7 +133,14 @@ export class Scheduler {
 
       this.fire(task)
         .catch((error) => {
-          console.error(`Scheduled task "${task.id}" failed:`, error);
+          if (isRateLimitError(error)) {
+            return;
+          }
+
+          console.error(
+            `Scheduled task "${task.id}" failed:`,
+            openaiError(error),
+          );
         })
         .finally(() => {
           this.inFlight.delete(task.id);

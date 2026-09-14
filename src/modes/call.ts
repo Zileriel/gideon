@@ -3,6 +3,7 @@ import { Gideon } from "../agents/gideon.js";
 import { Microphone } from "../integrations/microphone.js";
 import { Console } from "../utils/console.js";
 import { normalizeTextChunk } from "../utils/text.js";
+import { isRateLimitError, openaiError } from "../utils/error.js";
 
 const ECHO_GUARD_MS = 250;
 
@@ -108,7 +109,9 @@ export class RealtimeMode {
     });
 
     session.on("error", (error: any) => {
-      this.display.error("\nRealtime error:", error);
+      if (isRateLimitError(error)) return;
+
+      this.display.error(`\n[Realtime]: ${openaiError(error)}`);
     });
 
     session.transport.on("audio_transcript_delta", (event: any) => {

@@ -29,6 +29,13 @@ import { MemoryStore } from "../db/stores/memory.js";
 import { PersonalityStore } from "../db/stores/personality.js";
 import { buildContext } from "../utils/buildContext.js";
 import type { GideonContext } from "../types/context.js";
+import { Questions } from "../utils/questions.js";
+import type {
+  QuestionAnswer,
+  QuestionHandler,
+  QuestionRequest,
+} from "../types/question.js";
+import { withRateLimitRetry } from "../utils/rateLimit.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -120,14 +127,18 @@ export class Gideon {
       );
     }
 
-    let stream = await run(this.agent, resolvedPrompt, sessionOptions);
+    let stream = await withRateLimitRetry(() =>
+      run(this.agent, resolvedPrompt, sessionOptions),
+    );
 
     let state = stream.state;
 
     const approve = async (interruption: RunToolApprovalItem) => {
       state.approve(interruption);
 
-      stream = await run(this.agent, state, sessionOptions);
+      stream = await withRateLimitRetry(() =>
+        run(this.agent, state, sessionOptions),
+      );
 
       state = stream.state;
     };
@@ -135,7 +146,9 @@ export class Gideon {
     const reject = async (interruption: RunToolApprovalItem) => {
       state.reject(interruption);
 
-      stream = await run(this.agent, state, sessionOptions);
+      stream = await withRateLimitRetry(() =>
+        run(this.agent, state, sessionOptions),
+      );
 
       state = stream.state;
     };
@@ -238,6 +251,20 @@ export class Gideon {
 
   static renameSession(sessionId: string, title: string | null) {
     SessionStore.rename(sessionId, title);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                                  Questions                                 */
+  /* -------------------------------------------------------------------------- */
+
+  static onQuestion(handler: QuestionHandler): () => void {
+    return Questions.subscribe(handler);
+  }
+
+  static async askQuestions(
+    questions: QuestionRequest[],
+  ): Promise<QuestionAnswer[]> {
+    return await Questions.ask(questions);
   }
 
   /* -------------------------------------------------------------------------- */

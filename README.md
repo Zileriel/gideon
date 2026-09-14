@@ -142,8 +142,12 @@ npm test
 
 ## Backlog
 
-- [ ] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.
-- [ ] Add a retry implementation upon reaching rate limits, use ('retry-after-ms') property.
+- [ ] Add figma-mcp-bridge
+- [ ] Add offgen.ai
+- [ ] add Blender MCP
+- [ ] add Browser MCP
+- [x] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.
+- [x] Add a retry implementation upon reaching rate limits, use ('retry-after-ms') property.s
 - [x] Implement context
 - [x] Task planning tool (done / in progress / next / blocked)
 - [x] Implement memories

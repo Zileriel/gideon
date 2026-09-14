@@ -30,6 +30,7 @@ import { schedulerNamespace } from "./namespaces/registry.js";
 import { invoiceNamespace } from "./namespaces/registry.js";
 import { riotNamespace } from "./namespaces/registry.js";
 import { memoryNamespace } from "./namespaces/registry.js";
+import askQuestions from "./other/ask-questions.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -45,6 +46,7 @@ export const tools = [
   // Other
   computer,
   editor,
+  askQuestions,
 
   // Namespaces
   ...terminalNamespace,

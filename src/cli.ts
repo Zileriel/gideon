@@ -167,7 +167,7 @@ export async function main() {
     await OpenPencil.connect();
     connected.succeed("Connected.\n");
   } catch (e) {
-    connected.fail("One or more MCP servers are unavailable. ${e}\n");
+    connected.fail(`One or more MCP servers are unavailable. ${e}\n`);
   }
 
   Gideon.startScheduler();
@@ -178,7 +178,10 @@ export async function main() {
   let exit = false;
 
   const stopEverything = () => {
-    if (mode instanceof ChatMode) mode.stop();
+    if (mode instanceof ChatMode) {
+      mode.stop();
+      mode.dispose();
+    }
     if (mode instanceof RealtimeMode) mode.close();
 
     display.stopGideonSpinner();
@@ -238,6 +241,11 @@ export async function main() {
   }
 
   stopEverything();
+
+  await Github.server.close();
+  await OpenPencil.server.close();
+
+  process.exit(0);
 }
 
 const isDirectScriptRun =
