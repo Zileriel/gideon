@@ -1,6 +1,6 @@
 import { tool } from "@openai/agents";
 import { z } from "zod";
-import { MemoryStore } from "../../../memory/registry.js";
+import { MemoryStore } from "../../../db/stores/memory.js";
 
 export default tool({
   name: "get_memory",

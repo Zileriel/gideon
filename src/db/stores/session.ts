@@ -1,12 +1,15 @@
 import { OpenAIResponsesCompactionSession } from "@openai/agents";
-import { OPENAI_DEFAULT_MODEL, SESSION_TITLE_MAX_LENGTH } from "../config.js";
-import { Sessions as SessionsRepository } from "../db/repositories/sessions.js";
-import { SqliteSession } from "./sqliteSession.js";
+import {
+  OPENAI_DEFAULT_MODEL,
+  SESSION_TITLE_MAX_LENGTH,
+} from "../../config.js";
+import { Sessions as SessionsRepository } from "../repositories/sessions.js";
+import { SqliteSession } from "../../sessions/sqliteSession.js";
 import type {
   ListSessionsOptions,
   SessionOptions,
   SessionSummary,
-} from "../types/session.js";
+} from "../../types/session.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Sessions                                  */

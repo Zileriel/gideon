@@ -1,8 +1,4 @@
-type Trait = {
-  value: number;
-  spectrum: [string, string];
-  default: number;
-};
+import type { Trait } from "../types/personality.js";
 
 export class Personality {
   traits: Record<string, Trait>;
@@ -102,7 +98,10 @@ export class Personality {
     return this;
   }
 
-  removeTrait(name: string) {}
+  removeTrait(name: string) {
+    delete this.traits[name];
+    return this;
+  }
 
   getTraitSpectrum(name: string) {
     return this.traits[name]?.spectrum;

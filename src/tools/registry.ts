@@ -19,7 +19,11 @@ import agent from "./other/agent.js";
 /*                                 Namespaces                                 */
 /* -------------------------------------------------------------------------- */
 
-import { terminalNamespace } from "./namespaces/registry.js";
+import {
+  personalityNamespace,
+  planningNamespace,
+  terminalNamespace,
+} from "./namespaces/registry.js";
 import { computerNamespace } from "./namespaces/registry.js";
 import { gmailNamespace } from "./namespaces/registry.js";
 import { schedulerNamespace } from "./namespaces/registry.js";
@@ -41,7 +45,6 @@ export const tools = [
   // Other
   computer,
   editor,
-  //status,
 
   // Namespaces
   ...terminalNamespace,
@@ -50,6 +53,8 @@ export const tools = [
   ...invoiceNamespace,
   ...riotNamespace,
   ...memoryNamespace,
+  ...personalityNamespace,
+  ...planningNamespace,
 ];
 
 export const realtimeTools = [
@@ -60,6 +65,8 @@ export const realtimeTools = [
   ...invoiceNamespace,
   ...riotNamespace,
   ...memoryNamespace,
+  ...personalityNamespace,
+  ...planningNamespace,
 
   images,
   agent,

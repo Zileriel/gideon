@@ -122,9 +122,45 @@ import getMemory from "./memory/get-memory.js";
 import findMemories from "./memory/find-memories.js";
 import deleteMemory from "./memory/delete-memory.js";
 
+/* ------------------------------- Personality ------------------------------ */
+
+import addPersonalityTrait from "./personality/add-personality-trait.js";
+import adjustPersonalityTrait from "./personality/adjust-personality-trait.js";
+import getPersonalityTraits from "./personality/get-personality-traits.js";
+import resetPersonalityTrait from "./personality/reset-personality-trait.js";
+import setPersonalityTrait from "./personality/set-personality-trait.js";
+
+/* --------------------------------- Planning --------------------------------- */
+
+import createTask from "./planning/create-task.js";
+import listTasks from "./planning/list-tasks.js";
+import updateTask from "./planning/update-task.js";
+import deleteTask from "./planning/delete-task.js";
+import clearTasks from "./planning/clear-tasks.js";
+
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
 /* -------------------------------------------------------------------------- */
+
+export const personalityNamespace = toolNamespace({
+  name: "personality",
+  description:
+    "Tools for inspecting and adjusting Gideon's own personality traits. Traits persist across sessions and restarts.",
+  tools: [
+    addPersonalityTrait,
+    adjustPersonalityTrait,
+    getPersonalityTraits,
+    resetPersonalityTrait,
+    setPersonalityTrait,
+  ],
+});
+
+export const planningNamespace = toolNamespace({
+  name: "planning",
+  description:
+    "Tools for tracking Gideon's active task plan across a session: creating, listing, updating, and clearing tasks.",
+  tools: [createTask, listTasks, updateTask, deleteTask, clearTasks],
+});
 
 export const memoryNamespace = toolNamespace({
   name: "memory",

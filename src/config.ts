@@ -54,9 +54,3 @@ export const IMAGES_PATH = path.join(os.homedir(), ".gideon", "images");
 /* -------------------------------------------------------------------------- */
 
 export const INVOICES_PATH = path.join(os.homedir(), ".gideon", "invoices");
-
-/* -------------------------------------------------------------------------- */
-/*                                    Other                                   */
-/* -------------------------------------------------------------------------- */
-
-export const USER_NAME = "Herkus";

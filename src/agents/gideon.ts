@@ -1,16 +1,17 @@
-import { OPENAI_DEFAULT_MODEL } from "../config.js";
 import {
   Agent,
   run,
+  type RunContext,
   RunToolApprovalItem,
   type StreamRunOptions,
 } from "@openai/agents";
+import { OPENAI_DEFAULT_MODEL } from "../config.js";
 import { realtimeTools, tools } from "../tools/registry.js";
 import { GIDEON_INSTRUCTIONS } from "../instructions/GIDEON_INTRUCTIONS.js";
 import {
   SessionStore,
   type CreateSessionOptions,
-} from "../sessions/registry.js";
+} from "../db/stores/session.js";
 import type { ListSessionsOptions } from "../types/session.js";
 import OpenAI from "../integrations/openai.js";
 import speaker from "@audio/speaker";
@@ -24,15 +25,17 @@ import type {
   CreateMemoryOptions,
   ListMemoriesOptions,
 } from "../types/memory.js";
-import { MemoryStore } from "../memory/registry.js";
-import { Personality } from "../utils/personality.js";
+import { MemoryStore } from "../db/stores/memory.js";
+import { PersonalityStore } from "../db/stores/personality.js";
+import { buildContext } from "../utils/buildContext.js";
+import type { GideonContext } from "../types/context.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
 /* -------------------------------------------------------------------------- */
 
 export class Gideon {
-  static readonly agent = new Agent<undefined>({
+  static readonly agent = new Agent<GideonContext>({
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
     model: OPENAI_DEFAULT_MODEL,
@@ -44,7 +47,7 @@ export class Gideon {
     handoffs: [CoderHandoff, DesignerHandoff],
   });
 
-  static readonly realtime = new RealtimeAgent({
+  static readonly realtime = new RealtimeAgent<GideonContext>({
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
     tools: realtimeTools,
@@ -54,27 +57,8 @@ export class Gideon {
 
   private static _audioQueue: Buffer[] = [];
   private static _isPlayingAudio = false;
-  private static _activeRealtimeSession: RealtimeSession<unknown> | null = null;
-
-  static personality = new Personality()
-    .addTrait("verbosity", 0.35, ["concise", "detailed"])
-    .addTrait("formality", 0.75, ["casual", "professional"])
-    .addTrait("warmth", 0.55, ["detached", "friendly"])
-    .addTrait("humor", 0.35, ["serious", "playful"])
-    .addTrait("confidence", 0.85, ["cautious", "assertive"])
-    .addTrait("vocabulary", 0.75, ["simple", "sophisticated"])
-    .addTrait("sarcasm", 0.25, ["literal", "sarcastic"])
-    .addTrait("enthusiasm", 0.3, ["calm", "energetic"])
-    .addTrait("directness", 0.75, ["diplomatic", "direct"])
-    .addTrait("proactivity", 0.85, ["reactive", "proactive"])
-    .addTrait("autonomy", 0.7, ["dependent", "independent"])
-    .addTrait("curiosity", 0.65, ["reserved", "curious"])
-    .addTrait("assertiveness", 0.7, ["passive", "assertive"])
-    .addTrait("patience", 0.9, ["impatient", "patient"])
-    .addTrait("analytical", 0.9, ["intuitive", "analytical"])
-    .addTrait("creativity", 0.6, ["practical", "creative"])
-    .addTrait("decisiveness", 0.8, ["deliberative", "decisive"])
-    .addTrait("skepticism", 0.7, ["trusting", "skeptical"]);
+  private static _activeRealtimeSession: RealtimeSession<GideonContext> | null =
+    null;
 
   /* -------------------------------------------------------------------------- */
   /*                              Getters / Setters                             */
@@ -86,6 +70,10 @@ export class Gideon {
 
   static set realtimeSession(session) {
     this._activeRealtimeSession = session;
+  }
+
+  static get personality() {
+    return PersonalityStore.load();
   }
 
   /* -------------------------------------------------------------------------- */
@@ -106,11 +94,18 @@ export class Gideon {
     this.commands.set(commandName, prompt);
   }
 
-  static async run(prompt: string, options = {}) {
+  static async run(prompt: string, options: Record<string, any> = {}) {
     const controller = new AbortController();
 
-    const sessionOptions: StreamRunOptions = {
+    const sessionId: string | null = options.session
+      ? await options.session.getSessionId()
+      : null;
+
+    const context = await buildContext(sessionId);
+
+    const sessionOptions: StreamRunOptions<GideonContext> = {
       ...options,
+      context,
       stream: true,
       maxTurns: 50,
       signal: controller.signal,
@@ -175,9 +170,11 @@ export class Gideon {
   }
 
   static async connect() {
+    const context = await buildContext();
     const session = new RealtimeSession(this.realtime, {
       model: "gpt-realtime-2.1-mini",
       transport: "websocket",
+      context,
     });
 
     this.realtimeSession = session;

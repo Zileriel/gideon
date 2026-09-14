@@ -1,9 +1,9 @@
-import { Memories } from "../db/repositories/memories.js";
+import { Memories } from "../repositories/memories.js";
 import type {
   CreateMemoryOptions,
   ListMemoriesOptions,
   MemoryRecord,
-} from "../types/memory.js";
+} from "../../types/memory.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Memory                                   */
