@@ -27,7 +27,10 @@ function stripComputerItems(input: HandoffInputData): HandoffInputData {
   };
 }
 
-export const CoderHandoff = handoff(Coder, { inputFilter: stripComputerItems });
+export const CoderHandoff = handoff(Coder, {
+  inputFilter: stripComputerItems,
+});
+
 export const DesignerHandoff = handoff(Designer, {
   inputFilter: stripComputerItems,
 });

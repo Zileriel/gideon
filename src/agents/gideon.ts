@@ -37,10 +37,16 @@ import type {
 } from "../types/question.js";
 import { withRateLimitRetry } from "../utils/rateLimit.js";
 import { Powerpoint } from "../integrations/mcp/powerpoint.js";
+import { Logger } from "../utils/logger.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
 /* -------------------------------------------------------------------------- */
+
+export type ApprovalPolicy = (
+  interruption: RunToolApprovalItem,
+) => Promise<"approve" | "reject"> | "approve" | "reject";
+const autoApprove: ApprovalPolicy = () => "approve";
 
 export class Gideon {
   static readonly agent = new Agent<GideonContext>({
@@ -103,7 +109,11 @@ export class Gideon {
     this.commands.set(commandName, prompt);
   }
 
-  static async run(prompt: string, options: Record<string, any> = {}) {
+  static async run(
+    prompt: string,
+    options: Record<string, any> = {},
+    approvalPolicy: ApprovalPolicy = autoApprove,
+  ) {
     const controller = new AbortController();
 
     const sessionId: string | null = options.session
@@ -135,24 +145,39 @@ export class Gideon {
 
     let state = stream.state;
 
+    ({ stream, state } = await this.resolveInterruptions(
+      stream,
+      state,
+      sessionOptions,
+      approvalPolicy,
+    ));
+
     const approve = async (interruption: RunToolApprovalItem) => {
       state.approve(interruption);
-
       stream = await withRateLimitRetry(() =>
         run(this.agent, state, sessionOptions),
       );
-
       state = stream.state;
+      ({ stream, state } = await this.resolveInterruptions(
+        stream,
+        state,
+        sessionOptions,
+        approvalPolicy,
+      ));
     };
 
     const reject = async (interruption: RunToolApprovalItem) => {
       state.reject(interruption);
-
       stream = await withRateLimitRetry(() =>
         run(this.agent, state, sessionOptions),
       );
-
       state = stream.state;
+      ({ stream, state } = await this.resolveInterruptions(
+        stream,
+        state,
+        sessionOptions,
+        approvalPolicy,
+      ));
     };
 
     const cancel = () => controller.abort();
@@ -167,21 +192,69 @@ export class Gideon {
       get stream() {
         return stream;
       },
-
       get completed() {
         return stream.completed;
       },
-
       get textStream() {
-        return stream.toTextStream({
-          compatibleWithNodeStreams: true,
-        });
+        return stream.toTextStream({ compatibleWithNodeStreams: true });
       },
-
       get interruptions() {
         return stream.interruptions;
       },
     };
+  }
+
+  private static async resolveInterruptions(
+    stream: any,
+    state: any,
+    sessionOptions: StreamRunOptions<GideonContext>,
+    approvalPolicy: ApprovalPolicy,
+  ) {
+    let guard = 0;
+
+    while (stream.interruptions && stream.interruptions.length > 0) {
+      if (++guard > 25) {
+        Logger.error(
+          "gideon.approval",
+          "Too many consecutive interruptions — stopping to avoid a loop.",
+        );
+        break;
+      }
+
+      for (const interruption of stream.interruptions) {
+        const label =
+          (interruption as any).rawItem?.name ??
+          (interruption as any).agent?.name ??
+          interruption.type;
+
+        let decision: "approve" | "reject";
+        try {
+          decision = await approvalPolicy(interruption);
+        } catch (error) {
+          Logger.error(
+            "gideon.approval",
+            `Approval policy threw for "${label}", rejecting.`,
+            error,
+          );
+          decision = "reject";
+        }
+
+        Logger.info(
+          "gideon.approval",
+          `${decision === "approve" ? "Approved" : "Rejected"} "${label}"`,
+        );
+
+        if (decision === "approve") state.approve(interruption);
+        else state.reject(interruption);
+      }
+
+      stream = await withRateLimitRetry(() =>
+        run(this.agent, state, sessionOptions),
+      );
+      state = stream.state;
+    }
+
+    return { stream, state };
   }
 
   static async connect() {
