@@ -25,13 +25,13 @@ import type {
   ListMemoriesOptions,
 } from "../types/memory.js";
 import { MemoryStore } from "../memory/registry.js";
+import { Personality } from "../utils/personality.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
 /* -------------------------------------------------------------------------- */
 
 export class Gideon {
-  /* ----------------------------- ↓ Context ↓ */
   static readonly agent = new Agent<undefined>({
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
@@ -55,6 +55,26 @@ export class Gideon {
   private static _audioQueue: Buffer[] = [];
   private static _isPlayingAudio = false;
   private static _activeRealtimeSession: RealtimeSession<unknown> | null = null;
+
+  static personality = new Personality()
+    .addTrait("verbosity", 0.35, ["concise", "detailed"])
+    .addTrait("formality", 0.75, ["casual", "professional"])
+    .addTrait("warmth", 0.55, ["detached", "friendly"])
+    .addTrait("humor", 0.35, ["serious", "playful"])
+    .addTrait("confidence", 0.85, ["cautious", "assertive"])
+    .addTrait("vocabulary", 0.75, ["simple", "sophisticated"])
+    .addTrait("sarcasm", 0.25, ["literal", "sarcastic"])
+    .addTrait("enthusiasm", 0.3, ["calm", "energetic"])
+    .addTrait("directness", 0.75, ["diplomatic", "direct"])
+    .addTrait("proactivity", 0.85, ["reactive", "proactive"])
+    .addTrait("autonomy", 0.7, ["dependent", "independent"])
+    .addTrait("curiosity", 0.65, ["reserved", "curious"])
+    .addTrait("assertiveness", 0.7, ["passive", "assertive"])
+    .addTrait("patience", 0.9, ["impatient", "patient"])
+    .addTrait("analytical", 0.9, ["intuitive", "analytical"])
+    .addTrait("creativity", 0.6, ["practical", "creative"])
+    .addTrait("decisiveness", 0.8, ["deliberative", "decisive"])
+    .addTrait("skepticism", 0.7, ["trusting", "skeptical"]);
 
   /* -------------------------------------------------------------------------- */
   /*                              Getters / Setters                             */

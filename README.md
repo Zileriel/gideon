@@ -144,7 +144,7 @@ npm test
 
 - [ ] Implement context
 - [ ] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.
-- [ ] Fix exit functionality in cli.ts
+- [ ] Task planning tool (done / in progress / next / blocked)
 - [ ] Add a retry implementation upon reaching rate limits, use ('retry-after-ms') property.
 - [x] Implement memories
 - [x] Connect invoice generator tool
