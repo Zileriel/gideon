@@ -10,12 +10,15 @@ import { Gideon } from "./agents/gideon.js";
 import { Github } from "./integrations/mcp/github.js";
 import { OpenPencil } from "./integrations/mcp/open-pencil.js";
 import ora from "ora";
+import { Powerpoint } from "./integrations/mcp/powerpoint.js";
+import { setTracingDisabled } from "@openai/agents";
 export { normalizeTextChunk } from "./utils/text.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Banner                                   */
 /* -------------------------------------------------------------------------- */
 
+setTracingDisabled(true);
 type Mode = ChatMode | RealtimeMode;
 type MenuChoice = "chat" | "call" | "exit";
 
@@ -161,13 +164,35 @@ export async function main() {
   console.log(BANNER);
   console.log(HELP);
 
-  const connected = ora("Connecting to mcp servers...").start();
-  try {
-    await Github.connect();
-    await OpenPencil.connect();
-    connected.succeed("Connected.\n");
-  } catch (e) {
-    connected.fail(`One or more MCP servers are unavailable. ${e}\n`);
+  const servers = [
+    { name: "GitHub", connect: () => Github.connect() },
+    { name: "OpenPencil", connect: () => OpenPencil.connect() },
+    { name: "PowerPoint", connect: () => Powerpoint.connect() },
+  ];
+
+  const spinner = ora("Connecting to MCP servers...").start();
+
+  const results: string[] = [];
+  const failed: string[] = [];
+
+  for (const server of servers) {
+    spinner.text = `Connecting to ${server.name}...`;
+
+    try {
+      await server.connect();
+
+      results.push(server.name);
+    } catch (error) {
+      failed.push(server.name);
+
+      console.error(`\nFailed to connect to ${server.name}:`, error);
+    }
+  }
+
+  if (failed.length === 0) {
+    spinner.succeed(`Connected to all MCP servers: ${results.join(", ")}\n`);
+  } else {
+    spinner.warn(`Connected: ${results.join(", ") || "none"}\n`);
   }
 
   Gideon.startScheduler();
@@ -244,6 +269,7 @@ export async function main() {
 
   await Github.server.close();
   await OpenPencil.server.close();
+  await Powerpoint.close();
 
   process.exit(0);
 }

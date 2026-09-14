@@ -36,6 +36,7 @@ import type {
   QuestionRequest,
 } from "../types/question.js";
 import { withRateLimitRetry } from "../utils/rateLimit.js";
+import { Powerpoint } from "../integrations/mcp/powerpoint.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -50,7 +51,7 @@ export class Gideon {
       reasoning: { effort: "low", summary: "concise" },
     },
     tools,
-    mcpServers: [Github.server],
+    mcpServers: [Github.server, Powerpoint.server],
     handoffs: [CoderHandoff, DesignerHandoff],
   });
 
@@ -58,6 +59,7 @@ export class Gideon {
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
     tools: realtimeTools,
+    mcpServers: [Github.server, Powerpoint.server],
   });
 
   static readonly commands = new Map<string, string>();
