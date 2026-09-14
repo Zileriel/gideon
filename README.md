@@ -143,9 +143,6 @@ npm test
 ## Backlog
 
 - [ ] Add figma-mcp-bridge
-- [ ] Add offgen.ai
-- [ ] add Blender MCP
-- [ ] add Browser MCP
 - [x] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.
 - [x] Add a retry implementation upon reaching rate limits, use ('retry-after-ms') property.s
 - [x] Implement context
