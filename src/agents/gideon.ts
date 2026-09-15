@@ -250,7 +250,9 @@ export class Gideon {
 
   static async startCall(): Promise<GideonCall> {
     const context = await buildContext();
-    const call = new GideonCall(this.realtime, context);
+    const call = new GideonCall(this.realtime, context, () =>
+      this.waitForAudio(),
+    );
     await call.connect();
     return call;
   }

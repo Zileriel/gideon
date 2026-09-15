@@ -28,6 +28,8 @@ export class GideonCall extends EventEmitter {
   constructor(
     private readonly agent: RealtimeAgent<GideonContext>,
     private readonly context: GideonContext,
+    private readonly waitForPlaybackDrain: () => Promise<void> = () =>
+      new Promise((r) => setTimeout(r, ECHO_GUARD_MS)),
   ) {
     super();
   }
@@ -71,7 +73,7 @@ export class GideonCall extends EventEmitter {
 
     session.transport.on("turn_done", async () => {
       this.emit("assistant:done");
-      await new Promise((resolve) => setTimeout(resolve, ECHO_GUARD_MS));
+      await this.waitForPlaybackDrain();
       this.assistantSpeaking = false;
     });
 

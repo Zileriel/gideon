@@ -11,9 +11,7 @@ export class Powerpoint {
         args: ["--with", "mcp<2", "powerpoint-mcp"],
         env: {
           ...process.env,
-          FASTMCP_LOG_LEVEL: "ERROR",
-          MCP_LOG_LEVEL: "ERROR",
-          LOG_LEVEL: "ERROR",
+          FASTMCP_LOG_ENABLED: "false",
         },
       });
     }

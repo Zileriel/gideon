@@ -2,7 +2,11 @@ import { createInterface } from "node:readline";
 import inquirer from "inquirer";
 import { Gideon } from "../agents/gideon.js";
 import { Console, PROMPT_PREFIX } from "./display.js";
-import { registerActiveSession, unregisterActiveSession } from "./state.js";
+import {
+  handleSigint,
+  registerActiveSession,
+  unregisterActiveSession,
+} from "./state.js";
 import { Logger } from "../utils/logger.js";
 import { isAbortError, isRateLimitError, openaiError } from "../utils/error.js";
 import { isOpenAIResponsesRawModelStreamEvent } from "@openai/agents";
@@ -23,6 +27,11 @@ function readLine(): { promise: Promise<string>; close: () => void } {
       settled = true;
       resolve(value);
     };
+
+    rl.on("SIGINT", () => {
+      handleSigint();
+      rl.close();
+    });
 
     rl.once("close", () => finish(""));
     rl.question(PROMPT_PREFIX, (answer) => {
@@ -124,17 +133,14 @@ export async function runChat(
             isOpenAIResponsesRawModelStreamEvent(event)
           ) {
             const data = event.data.event;
-
             if (data.type === "response.reasoning_summary_text.delta")
               Activity.update(data.delta);
-
             if (
               data.type === "response.output_item.done" &&
               data.item.type === "function_call"
             ) {
               needsTextSeparator = true;
             }
-
             if (data.type === "response.output_text.delta") {
               display.stopGideonSpinner();
               if (needsTextSeparator) {

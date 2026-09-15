@@ -1,7 +1,11 @@
 import { createInterface } from "node:readline";
 import { Gideon } from "../agents/gideon.js";
 import { Console, PROMPT_PREFIX } from "./display.js";
-import { registerActiveSession, unregisterActiveSession } from "./state.js";
+import {
+  handleSigint,
+  registerActiveSession,
+  unregisterActiveSession,
+} from "./state.js";
 import { isAbortError, openaiError } from "../utils/error.js";
 import { Logger } from "../utils/logger.js";
 
@@ -60,9 +64,9 @@ export async function runCall(display: Console): Promise<void> {
       closeLine = () => rl.close();
 
       const prompt = await new Promise<string>((resolve) => {
-        rl.once("close", () => {
+        rl.on("SIGINT", () => {
+          handleSigint();
           rl.close();
-          resolve("");
         });
         rl.question(PROMPT_PREFIX, (answer) => {
           rl.close();
