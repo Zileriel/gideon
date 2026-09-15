@@ -5,8 +5,10 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "node dist/cli/index.js",
+    "server": "node dist/server.js",
     "build": "tsc",
     "start": "npm run build && npm run dev",
+    "start:server": "npm run build && node dist/server.js",
     "test": "tsc && node --test \"tests/**/*.test.js\""
   },
   "exports": {
@@ -18,17 +20,16 @@
     "ai",
     "agent",
     "ai-agent",
-    "desktop-agent",
     "agent-framework",
-    "openai",
-    "openai-agents",
-    "agents-sdk",
     "llm",
     "llm-agent",
+    "agents-sdk",
     "automation",
     "tool-calling",
     "function-calling",
-    "typescript"
+    "openai",
+    "openai-agents",
+    "desktop-agent"
   ],
   "author": "WhispererX",
   "license": "ISC",
