@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import "dotenv/config";
 import chalk from "chalk";
 import { pathToFileURL } from "node:url";

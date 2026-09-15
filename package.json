@@ -2,15 +2,19 @@
   "name": "gideon",
   "version": "1.3.0",
   "description": "Gideon is an AI-powered desktop agent framework built with the OpenAI Agents SDK, providing a modular agent runtime, tool system, streaming, sessions, approvals, and extensible capabilities for building intelligent desktop applications.",
-  "main": "dist/index.js",
+  "main": "./dist/index.js",
   "scripts": {
     "dev": "node dist/cli/index.js",
     "build": "tsc",
     "start": "npm run build && npm run dev",
     "test": "tsc && node --test \"tests/**/*.test.js\""
   },
+  "bin": {
+    "gideon": "./dist/cli/index.js"
+  },
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
   },
