@@ -65,18 +65,30 @@ const OPENPENCIL_TOOLS = [
 ] as const;
 
 export class OpenPencil {
-  static get server() {
-    return new MCPServerStdio({
-      name: "OpenPencil",
-      fullCommand: "npx --quiet openpencil-mcp",
+  private static _server?: MCPServerStdio;
 
-      toolFilter: createMCPToolStaticFilter({
-        allowed: [...OPENPENCIL_TOOLS],
-      }),
-    });
+  static get server(): MCPServerStdio {
+    if (!this._server) {
+      this._server = new MCPServerStdio({
+        name: "OpenPencil",
+        fullCommand: "npx --quiet openpencil-mcp",
+
+        toolFilter: createMCPToolStaticFilter({
+          allowed: [...OPENPENCIL_TOOLS],
+        }),
+      });
+    }
+
+    return this._server;
   }
 
-  static async connect() {
+  static async connect(): Promise<void> {
     await this.server.connect();
+  }
+
+  static async close(): Promise<void> {
+    if (!this._server) return;
+    await this._server.close();
+    this._server = undefined;
   }
 }

@@ -92,7 +92,7 @@ export async function main() {
 
 async function shutdown() {
   await Github.server.close().catch(() => {});
-  await OpenPencil.server.close().catch(() => {});
+  await OpenPencil.close().catch(() => {});
   await Powerpoint.close().catch(() => {});
 }
 
