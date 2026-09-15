@@ -5,8 +5,10 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "node dist/cli/index.js",
+    "server": "node dist/server.js",
     "build": "tsc",
     "start": "npm run build && npm run dev",
+    "start:server": "npm run build && node dist/server.js",
     "test": "tsc && node --test \"tests/**/*.test.js\""
   },
   "exports": {
@@ -18,17 +20,9 @@
     "ai",
     "agent",
     "ai-agent",
-    "desktop-agent",
-    "agent-framework",
     "openai",
     "openai-agents",
-    "agents-sdk",
-    "llm",
-    "llm-agent",
-    "automation",
-    "tool-calling",
-    "function-calling",
-    "typescript"
+    "automation"
   ],
   "author": "WhispererX",
   "license": "ISC",
@@ -36,7 +30,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.46",
     "@audio/speaker": "^2.3.3",
-    "@google-cloud/local-auth": "^3.0.1",
+    "@google-cloud/local-auth": "^3.0.0",
     "@nut-tree-fork/nut-js": "^4.2.6",
     "@open-pencil/mcp": "^0.14.0",
     "@openai/agents": "^0.17.0",
@@ -47,12 +41,12 @@
     "googleapis": "^180.0.0",
     "inquirer": "^14.2.2",
     "naudiodon": "^2.3.6",
-    "node-notifier": "^10.0.1",
+    "node-notifier": "^10.0.0",
     "oauth4webapi": "^3.8.8",
     "open": "^11.0.3",
     "openai": "^7.8.0",
     "ora": "^9.4.1",
-    "play-sound": "^1.1.6",
+    "play-sound": "^1.1.2",
     "puppeteer": "^25.10.0",
     "screenshot-desktop": "^1.15.6",
     "zod": "^4.5.4"
