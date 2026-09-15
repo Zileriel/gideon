@@ -34,6 +34,23 @@ export class Memories {
     return record;
   }
 
+  static update(
+    id: string,
+    patch: { summary?: string; content?: string },
+  ): void {
+    const current = this.find(id);
+    if (!current) throw new Error(`No memory found with id "${id}".`);
+
+    Database.prepare(
+      "UPDATE memories SET summary = ?, content = ?, updated_at = ? WHERE id = ?",
+    ).run(
+      patch.summary ?? current.summary,
+      patch.content ?? current.content,
+      new Date().toISOString(),
+      id,
+    );
+  }
+
   static find(id: string): MemoryRecord | undefined {
     const row = Database.prepare(
       "SELECT id, summary, content, created_at, updated_at FROM memories WHERE id = ?",

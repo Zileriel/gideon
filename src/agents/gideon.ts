@@ -350,6 +350,13 @@ export class Gideon {
     return MemoryStore.create(options);
   }
 
+  static updateMemory(
+    memoryId: string,
+    patch: { summary?: string; content?: string },
+  ) {
+    return MemoryStore.update(memoryId, patch);
+  }
+
   static getMemory(memoryId: string) {
     return MemoryStore.get(memoryId);
   }

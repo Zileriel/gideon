@@ -32,6 +32,14 @@ export class MemoryStore {
     return Memories.create(options);
   }
 
+  static update(
+    id: string,
+    patch: { summary?: string; content?: string },
+  ): MemoryRecord | undefined {
+    Memories.update(id, patch);
+    return Memories.find(id);
+  }
+
   static get(id: string): MemoryRecord | undefined {
     return Memories.find(id);
   }
