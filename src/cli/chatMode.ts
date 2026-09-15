@@ -15,15 +15,19 @@ function readLine(): { promise: Promise<string>; close: () => void } {
     output: process.stdout,
     terminal: true,
   });
+  let settled = false;
 
   const promise = new Promise<string>((resolve) => {
-    rl.on("SIGINT", () => {
-      rl.close();
-      resolve("");
-    });
+    const finish = (value: string) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+
+    rl.once("close", () => finish(""));
     rl.question(PROMPT_PREFIX, (answer) => {
+      finish(answer);
       rl.close();
-      resolve(answer);
     });
   });
 

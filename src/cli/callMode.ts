@@ -60,7 +60,7 @@ export async function runCall(display: Console): Promise<void> {
       closeLine = () => rl.close();
 
       const prompt = await new Promise<string>((resolve) => {
-        rl.on("SIGINT", () => {
+        rl.once("close", () => {
           rl.close();
           resolve("");
         });
