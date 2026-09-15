@@ -1,7 +1,6 @@
 import {
   Agent,
   run,
-  type RunContext,
   RunToolApprovalItem,
   type StreamRunOptions,
 } from "@openai/agents";
@@ -20,7 +19,7 @@ import { Scheduler } from "../integrations/scheduler.js";
 import { Notifications } from "../integrations/notifications.js";
 import { normalizeTextChunk } from "../utils/text.js";
 import { Github } from "../integrations/mcp/github.js";
-import { CoderHandoff, DesignerHandoff } from "./router.js";
+import { CoderHandoff, DesignerHandoff } from "../utils/router.js";
 import type {
   CreateMemoryOptions,
   ListMemoriesOptions,
@@ -38,6 +37,7 @@ import type {
 import { withRateLimitRetry } from "../utils/rateLimit.js";
 import { Powerpoint } from "../integrations/mcp/powerpoint.js";
 import { Logger } from "../utils/logger.js";
+import { GideonCall } from "./realtime.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -72,20 +72,11 @@ export class Gideon {
 
   private static _audioQueue: Buffer[] = [];
   private static _isPlayingAudio = false;
-  private static _activeRealtimeSession: RealtimeSession<GideonContext> | null =
-    null;
+  static activeCall: GideonCall | null = null;
 
   /* -------------------------------------------------------------------------- */
   /*                              Getters / Setters                             */
   /* -------------------------------------------------------------------------- */
-
-  static get realtimeSession() {
-    return this._activeRealtimeSession;
-  }
-
-  static set realtimeSession(session) {
-    this._activeRealtimeSession = session;
-  }
 
   static get personality() {
     return PersonalityStore.load();
@@ -257,16 +248,11 @@ export class Gideon {
     return { stream, state };
   }
 
-  static async connect() {
+  static async startCall(): Promise<GideonCall> {
     const context = await buildContext();
-    const session = new RealtimeSession(this.realtime, {
-      model: "gpt-realtime-2.1-mini",
-      transport: "websocket",
-      context,
-    });
-
-    this.realtimeSession = session;
-    return session;
+    const call = new GideonCall(this.realtime, context);
+    await call.connect();
+    return call;
   }
 
   /* -------------------------------------------------------------------------- */

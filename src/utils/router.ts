@@ -1,6 +1,6 @@
 import { handoff, type HandoffInputData } from "@openai/agents";
-import { Coder } from "./coder.js";
-import { Designer } from "./designer.js";
+import { Coder } from "../agents/coder.js";
+import { Designer } from "../agents/designer.js";
 
 function isComputerItem(item: any): boolean {
   const type = item?.rawItem?.type ?? item?.type;

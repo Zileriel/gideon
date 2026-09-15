@@ -16,7 +16,7 @@ export default tool({
 
     const image = `data:image/png;base64,${buffer.toString("base64")}`;
 
-    Gideon.realtimeSession?.addImage(image);
+    Gideon.activeCall?.addImage(image);
 
     return {
       success: true,
