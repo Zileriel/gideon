@@ -1,4 +1,10 @@
 import { MCPServerStdio } from "@openai/agents";
+import path from "node:path";
+
+const POWERPOINT_MCP = path.resolve(
+  process.cwd(),
+  "resources/mcp/powerpoint-server.cmd",
+);
 
 export class Powerpoint {
   private static _server: MCPServerStdio | null = null;
@@ -7,12 +13,7 @@ export class Powerpoint {
     if (!this._server) {
       this._server = new MCPServerStdio({
         name: "powerpoint",
-        command: "uvx",
-        args: ["--with", "mcp<2", "powerpoint-mcp"],
-        env: {
-          ...process.env,
-          FASTMCP_LOG_ENABLED: "false",
-        },
+        fullCommand: POWERPOINT_MCP,
       });
     }
     return this._server;
