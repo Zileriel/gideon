@@ -1,8 +1,8 @@
 import inquirer from "inquirer";
 import { Gideon } from "../agents/gideon.js";
 import { Console } from "./display.js";
-import { runChat } from "./chat.js";
-import { runCall } from "./call.js";
+import { runChat } from "./chatMode.js";
+import { runCall } from "./callMode.js";
 
 const BACK = "__back__";
 const NEW = "__new__";
