@@ -8,10 +8,10 @@ import { mainMenu } from "./menu.js";
 import { handleSigint } from "./state.js";
 import { Gideon } from "../agents/gideon.js";
 import { Github } from "../integrations/mcp/github.js";
-import { OpenPencil } from "../integrations/mcp/open-pencil.js";
 import { Powerpoint } from "../integrations/mcp/powerpoint.js";
 import { Logger } from "../utils/logger.js";
 import ora from "ora";
+import { Figma } from "../integrations/mcp/figma.js";
 
 setTracingDisabled(true);
 Logger.configureFileLogging();
@@ -48,7 +48,7 @@ export async function main() {
 
   const servers = [
     { name: "GitHub", connect: () => Github.connect() },
-    { name: "OpenPencil", connect: () => OpenPencil.connect() },
+    { name: "Figma", connect: () => Figma.connect() },
     { name: "PowerPoint", connect: () => Powerpoint.connect() },
   ];
 
@@ -92,7 +92,7 @@ export async function main() {
 
 async function shutdown() {
   await Github.server.close().catch(() => {});
-  await OpenPencil.close().catch(() => {});
+  await Figma.close().catch(() => {});
   await Powerpoint.close().catch(() => {});
 }
 
