@@ -268,6 +268,15 @@ export class Gideon {
         return () => emitter.off("event", listener);
       },
 
+      on(eventType, listener) {
+        const wrapped = (event: GideonRunEvent) => {
+          if (event.type === eventType) listener(event as any);
+        };
+
+        emitter.on("event", wrapped);
+        return () => emitter.off("event", wrapped);
+      },
+
       approve: (interruption) =>
         pendingApprovals.get(interruption)?.("approve"),
       reject: (interruption) => pendingApprovals.get(interruption)?.("reject"),

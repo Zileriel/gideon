@@ -12,7 +12,15 @@ export type GideonRunEvent =
 
 export type GideonRunEventListener = (event: GideonRunEvent) => void;
 
+export type GideonRunEventMap = {
+  [K in GideonRunEvent["type"]]: Extract<GideonRunEvent, { type: K }>;
+};
+
 export type GideonRunHandle = {
+  on<K extends keyof GideonRunEventMap>(
+    eventType: K,
+    listener: (event: GideonRunEventMap[K]) => void,
+  ): () => void;
   onEvent(listener: GideonRunEventListener): () => void;
   approve(interruption: RunToolApprovalItem): void;
   reject(interruption: RunToolApprovalItem): void;
