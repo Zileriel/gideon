@@ -84,15 +84,6 @@ export const realtimeTools = [
   startDesignerAgent,
 ];
 
-export const coderTools = [
-  codeInterpreter,
-  editor,
-  askQuestions,
-  ...terminalNamespace,
-];
-
-export const designerTools = [askQuestions];
-
 /* -------------------------------------------------------------------------- */
 /*                                   Utility                                  */
 /* -------------------------------------------------------------------------- */

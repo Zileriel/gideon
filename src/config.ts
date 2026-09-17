@@ -29,7 +29,7 @@ export const IMAGE_GENERATION_OPTIONS = {
 /* -------------------------------------------------------------------------- */
 
 export const EDITOR_NEEDS_APPROVAL = false;
-export const SHELL_NEEDS_APPROVAL = false;
+export const SHELL_NEEDS_APPROVAL = true;
 
 /* -------------------------------------------------------------------------- */
 /*                                  Database                                  */

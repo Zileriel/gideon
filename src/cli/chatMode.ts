@@ -11,6 +11,7 @@ import { Logger } from "../utils/logger.js";
 import { isAbortError, isRateLimitError, openaiError } from "../utils/error.js";
 import type { QuestionAnswer, QuestionRequest } from "../types/question.js";
 import { Activity } from "../utils/activity.js";
+import type { RunToolApprovalItem } from "@openai/agents";
 
 function readLine(): { promise: Promise<string>; close: () => void } {
   const rl = createInterface({
@@ -81,6 +82,29 @@ async function promptQuestion(
       return { id: question.id, answer: value };
     }
   }
+}
+
+async function promptApproval(
+  interruption: RunToolApprovalItem,
+): Promise<"approve" | "reject"> {
+  const toolName = (interruption as any).rawItem?.name ?? interruption.type;
+  const args = (interruption as any).rawItem?.arguments;
+
+  const { decision } = await inquirer.prompt([
+    {
+      type: "select",
+      name: "decision",
+      message: args
+        ? `Approve "${toolName}" with arguments ${JSON.stringify(args)}?`
+        : `Approve ${toolName}?`,
+      choices: [
+        { name: "Approve", value: "approve" },
+        { name: "Reject", value: "reject" },
+      ],
+    },
+  ]);
+
+  return decision;
 }
 
 export async function runChat(
@@ -156,7 +180,7 @@ export async function runChat(
         activeRun = runResult;
 
         let needsTextSeperator = false;
-        const unsubscribeRun = runResult.onEvent((event) => {
+        const unsubscribeRun = runResult.onEvent(async (event) => {
           switch (event.type) {
             case "reasoning":
               Activity.update(event.delta);
@@ -176,8 +200,18 @@ export async function runChat(
               display.write(event.delta);
               break;
 
+            case "interruption":
+              display.endGideonLine();
+              const decision = await promptApproval(event.interruption);
+
+              if (decision === "approve") runResult.approve(event.interruption);
+              else runResult.reject(event.interruption);
+              display.startGideonLine();
+              break;
+
             case "error":
               display.error(`[Chat error]: ${event.error}`);
+              break;
           }
         });
 

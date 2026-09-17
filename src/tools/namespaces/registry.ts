@@ -138,28 +138,9 @@ import updateTask from "./planning/update-task.js";
 import deleteTask from "./planning/delete-task.js";
 import clearTasks from "./planning/clear-tasks.js";
 
-/* ------------------------------- Sub Agents ------------------------------- */
-import checkSubagentJob from "./sub-agents/check-subagent-job.js";
-import runCoderAgent from "./sub-agents/run-coder-agent.js";
-import runDesignerAgent from "./sub-agents/run-designer-agent.js";
-import startCoderAgent from "./sub-agents/start-coder-agent.js";
-import startDesignerAgent from "./sub-agents/start-designer-agent.js";
-
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
 /* -------------------------------------------------------------------------- */
-
-export const subagentNamespace = toolNamespace({
-  name: "subagents",
-  description: "Tools for delegating tasks to sub agents.",
-  tools: [
-    checkSubagentJob,
-    runCoderAgent,
-    runDesignerAgent,
-    startCoderAgent,
-    startDesignerAgent,
-  ],
-});
 
 export const personalityNamespace = toolNamespace({
   name: "personality",
