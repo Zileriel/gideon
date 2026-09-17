@@ -64,3 +64,15 @@ export type {
 } from "./types/question.js";
 
 export type { SubAgentEvent, SubAgentEventListener } from "./types/subagent.js";
+
+export type {
+  SubAgentJob,
+  SubAgentJobStatus,
+  SubAgentJobListener,
+} from "./sub-agents/subAgentJobs.js";
+
+export type {
+  GideonRunEvent,
+  GideonRunEventListener,
+  GideonRunHandle,
+} from "./types/run.js";

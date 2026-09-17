@@ -9,9 +9,8 @@ import {
 } from "./state.js";
 import { Logger } from "../utils/logger.js";
 import { isAbortError, isRateLimitError, openaiError } from "../utils/error.js";
-import { isOpenAIResponsesRawModelStreamEvent } from "@openai/agents";
-import { Activity } from "../utils/activity.js";
 import type { QuestionAnswer, QuestionRequest } from "../types/question.js";
+import { Activity } from "../utils/activity.js";
 
 function readLine(): { promise: Promise<string>; close: () => void } {
   const rl = createInterface({
@@ -132,7 +131,7 @@ export async function runChat(
 
       case "error":
         openSubAgentRuns = Math.max(0, openSubAgentRuns - 1);
-        Logger.error(prefix, openaiError(event.error));
+        display.error(prefix, openaiError(event.error));
         break;
     }
   });
@@ -151,38 +150,39 @@ export async function runChat(
       if (!prompt.trim()) continue;
 
       display.startGideonLine();
-      let needsTextSeparator = false;
 
       try {
         const runResult = await Gideon.run(prompt, { session });
         activeRun = runResult;
 
-        for await (const event of runResult.stream) {
-          if (
-            event.type === "raw_model_stream_event" &&
-            isOpenAIResponsesRawModelStreamEvent(event)
-          ) {
-            const data = event.data.event;
-            if (data.type === "response.reasoning_summary_text.delta")
-              Activity.update(data.delta);
-            if (
-              data.type === "response.output_item.done" &&
-              data.item.type === "function_call"
-            ) {
-              needsTextSeparator = true;
-            }
-            if (data.type === "response.output_text.delta") {
+        let needsTextSeperator = false;
+        const unsubscribeRun = runResult.onEvent((event) => {
+          switch (event.type) {
+            case "reasoning":
+              Activity.update(event.delta);
+              break;
+
+            case "tool_call":
+              needsTextSeperator = true;
+              break;
+
+            case "text":
               display.stopGideonSpinner();
-              if (needsTextSeparator) {
+              if (needsTextSeperator) {
                 display.write("\n");
-                needsTextSeparator = false;
+                needsTextSeperator = false;
               }
-              display.write(data.delta);
-            }
+
+              display.write(event.delta);
+              break;
+
+            case "error":
+              display.error(`[Chat error]: ${event.error}`);
           }
-        }
+        });
 
         await runResult.completed;
+        unsubscribeRun();
         display.endGideonLine();
       } catch (error: any) {
         if (isAbortError(error)) {

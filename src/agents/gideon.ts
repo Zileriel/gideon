@@ -2,6 +2,7 @@ import {
   Agent,
   run,
   RunToolApprovalItem,
+  isOpenAIResponsesRawModelStreamEvent,
   type StreamRunOptions,
 } from "@openai/agents";
 import { OPENAI_DEFAULT_MODEL } from "../config.js";
@@ -41,6 +42,9 @@ import { Figma } from "../integrations/mcp/figma.js";
 import { SubAgentEvents } from "../sub-agents/subAgentEvents.js";
 import type { SubAgentEventListener } from "../types/subagent.js";
 import { SubAgentJobs } from "../sub-agents/subAgentJobs.js";
+import { EventEmitter } from "node:events";
+import type { GideonRunEvent, GideonRunHandle } from "../types/run.js";
+import { isAbortError } from "../utils/error.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -51,7 +55,11 @@ export type ApprovalPolicy = (
 ) => Promise<"approve" | "reject"> | "approve" | "reject";
 const autoApprove: ApprovalPolicy = () => "approve";
 
+const MANUAL_APPROVAL = Symbol("gideon.manual-approval");
+
 export class Gideon {
+  static readonly manualApproval = MANUAL_APPROVAL as unknown as ApprovalPolicy;
+
   static readonly agent = new Agent<GideonContext>({
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
@@ -106,8 +114,16 @@ export class Gideon {
     prompt: string,
     options: Record<string, any> = {},
     approvalPolicy: ApprovalPolicy = autoApprove,
-  ) {
+  ): Promise<GideonRunHandle> {
     const controller = new AbortController();
+
+    const emitter = new EventEmitter();
+    emitter.setMaxListeners(0);
+
+    const pendingApprovals = new Map<
+      RunToolApprovalItem,
+      (decision: "approve" | "reject") => void
+    >();
 
     const sessionId: string | null = options.session
       ? await options.session.getSessionId()
@@ -132,67 +148,144 @@ export class Gideon {
       );
     }
 
-    let stream = await withRateLimitRetry(() =>
-      run(this.agent, resolvedPrompt, sessionOptions),
-    );
+    const emit = (event: GideonRunEvent) => emitter.emit("event", event);
 
-    let state = stream.state;
+    let currentStream: any;
+    let currentState: any;
 
-    ({ stream, state } = await this.resolveInterruptions(
-      stream,
-      state,
-      sessionOptions,
-      approvalPolicy,
-    ));
+    const drain = async (streamResult: any) => {
+      currentStream = streamResult;
 
-    const approve = async (interruption: RunToolApprovalItem) => {
-      state.approve(interruption);
-      stream = await withRateLimitRetry(() =>
-        run(this.agent, state, sessionOptions),
-      );
-      state = stream.state;
-      ({ stream, state } = await this.resolveInterruptions(
-        stream,
-        state,
-        sessionOptions,
-        approvalPolicy,
-      ));
+      for await (const event of streamResult) {
+        if (
+          event.type !== "raw_model_stream_event" ||
+          !isOpenAIResponsesRawModelStreamEvent(event)
+        ) {
+          continue;
+        }
+        const data = event.data.event;
+
+        if (data.type === "response.reasoning_summary_text.delta") {
+          emit({ type: "reasoning", delta: data.delta });
+        }
+        if (
+          data.type === "response.output_item.done" &&
+          data.item.type === "function_call"
+        ) {
+          emit({ type: "tool_call", toolName: data.item.name });
+        }
+        if (data.type === "response.output_text.delta") {
+          emit({ type: "text", delta: data.delta });
+        }
+      }
+
+      await streamResult.completed;
+      currentState = streamResult.state;
     };
 
-    const reject = async (interruption: RunToolApprovalItem) => {
-      state.reject(interruption);
-      stream = await withRateLimitRetry(() =>
-        run(this.agent, state, sessionOptions),
-      );
-      state = stream.state;
-      ({ stream, state } = await this.resolveInterruptions(
-        stream,
-        state,
-        sessionOptions,
-        approvalPolicy,
-      ));
+    const resolveDecision = async (
+      interruption: RunToolApprovalItem,
+    ): Promise<"approve" | "reject"> => {
+      emit({ type: "interruption", interruption });
+
+      if ((approvalPolicy as unknown) === MANUAL_APPROVAL) {
+        return new Promise((resolve) =>
+          pendingApprovals.set(interruption, resolve),
+        );
+      }
+
+      try {
+        return await approvalPolicy(interruption);
+      } catch (error) {
+        Logger.error(
+          "gideon.approval",
+          `Approval policy threw for "${(interruption as any).rawItem?.name ?? interruption.type}", rejecting.`,
+          error,
+        );
+        return "reject";
+      }
     };
 
-    const cancel = () => controller.abort();
+    const completedPromise = (async () => {
+      emit({ type: "started" });
 
-    /* --------------------------------- Return --------------------------------- */
+      try {
+        await drain(
+          await withRateLimitRetry(() =>
+            run(this.agent, resolvedPrompt, sessionOptions),
+          ),
+        );
+
+        let guard = 0;
+        while (
+          currentStream.interruptions &&
+          currentStream.interruptions.length > 0
+        ) {
+          if (++guard > 25) {
+            Logger.error(
+              "gideon.approval",
+              "Too many consecutive interruptions — stopping to avoid a loop.",
+            );
+            break;
+          }
+
+          for (const interruption of currentStream.interruptions) {
+            const decision = await resolveDecision(interruption);
+            pendingApprovals.delete(interruption);
+
+            Logger.info(
+              "gideon.approval",
+              `${decision === "approve" ? "Approved" : "Rejected"} "${(interruption as any).rawItem?.name ?? interruption.type}"`,
+            );
+
+            if (decision === "approve") currentState.approve(interruption);
+            else currentState.reject(interruption);
+          }
+
+          await drain(
+            await withRateLimitRetry(() =>
+              run(this.agent, currentState, sessionOptions),
+            ),
+          );
+        }
+
+        emit({ type: "completed", output: currentStream.finalOutput ?? "" });
+      } catch (error) {
+        if (isAbortError(error)) {
+          emit({ type: "cancelled" });
+        } else {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          Logger.error("gideon.run", message, error);
+          emit({ type: "error", error: message });
+        }
+      }
+    })();
 
     return {
-      approve,
-      reject,
-      cancel,
+      onEvent(listener) {
+        emitter.on("event", listener);
+        return () => emitter.off("event", listener);
+      },
+
+      approve: (interruption) =>
+        pendingApprovals.get(interruption)?.("approve"),
+      reject: (interruption) => pendingApprovals.get(interruption)?.("reject"),
+      cancel: () => controller.abort(),
 
       get stream() {
-        return stream;
+        return currentStream;
       },
       get completed() {
-        return stream.completed;
+        return completedPromise;
       },
       get textStream() {
-        return stream.toTextStream({ compatibleWithNodeStreams: true });
+        return currentStream?.toTextStream({
+          compatibleWidthNodeStreams: true,
+        });
       },
       get interruptions() {
-        return stream.interruptions;
+        return currentStream?.interruptions ?? [];
       },
     };
   }
