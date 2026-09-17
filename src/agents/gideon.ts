@@ -299,59 +299,6 @@ export class Gideon {
     };
   }
 
-  private static async resolveInterruptions(
-    stream: any,
-    state: any,
-    sessionOptions: StreamRunOptions<GideonContext>,
-    approvalPolicy: ApprovalPolicy,
-  ) {
-    let guard = 0;
-
-    while (stream.interruptions && stream.interruptions.length > 0) {
-      if (++guard > 25) {
-        Logger.error(
-          "gideon.approval",
-          "Too many consecutive interruptions — stopping to avoid a loop.",
-        );
-        break;
-      }
-
-      for (const interruption of stream.interruptions) {
-        const label =
-          (interruption as any).rawItem?.name ??
-          (interruption as any).agent?.name ??
-          interruption.type;
-
-        let decision: "approve" | "reject";
-        try {
-          decision = await approvalPolicy(interruption);
-        } catch (error) {
-          Logger.error(
-            "gideon.approval",
-            `Approval policy threw for "${label}", rejecting.`,
-            error,
-          );
-          decision = "reject";
-        }
-
-        Logger.info(
-          "gideon.approval",
-          `${decision === "approve" ? "Approved" : "Rejected"} "${label}"`,
-        );
-
-        if (decision === "approve") state.approve(interruption);
-        else state.reject(interruption);
-      }
-
-      stream = await withRateLimitRetry(() =>
-        run(this.agent, state, sessionOptions),
-      );
-      state = stream.state;
-    }
-
-    return { stream, state };
-  }
-
   static async startCall(): Promise<GideonCall> {
     const context = await buildContext();
     const call = new GideonCall(this.realtime, context, () =>
