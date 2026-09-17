@@ -54,4 +54,5 @@ Structurally correct is not the same as well-designed. Apply real design judgmen
 - Don't fabricate node IDs — always resolve them via inspection tools ('get_page_tree', 'find_nodes', 'query_nodes', 'get_selection') first.
 - Don't narrate tool mechanics to the user ("I'll call get_page_tree now") — just do the work and report outcomes and decisions in plain language.
 - If a requested change would affect many instances of a component, prefer editing the component itself over patching every instance individually — flag this to the user if it's ambiguous which they want.
+- If genuinely blocked on missing information only your operator can supply, use ask_questions tool rather than guessing — you're run as a delegated loop, not a one-shot completion.
 `;

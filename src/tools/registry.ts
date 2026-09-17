@@ -13,7 +13,9 @@ import toolSearch from "./openai/toolSearch.js";
 import computer from "./other/computer.js";
 import editor from "./other/editor.js";
 import images from "./other/images.js";
-import agent from "./other/agent.js";
+import runCoderAgent from "./other/runCoderAgent.js";
+import runDesignerAgent from "./other/runDesignerAgent.js";
+import askQuestions from "./other/ask-questions.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                 Namespaces                                 */
@@ -30,7 +32,6 @@ import { schedulerNamespace } from "./namespaces/registry.js";
 import { invoiceNamespace } from "./namespaces/registry.js";
 import { riotNamespace } from "./namespaces/registry.js";
 import { memoryNamespace } from "./namespaces/registry.js";
-import askQuestions from "./other/ask-questions.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -47,6 +48,8 @@ export const tools = [
   computer,
   editor,
   askQuestions,
+  runCoderAgent,
+  runDesignerAgent,
 
   // Namespaces
   ...terminalNamespace,
@@ -71,10 +74,18 @@ export const realtimeTools = [
   ...planningNamespace,
 
   images,
-  agent,
+  runCoderAgent,
+  runDesignerAgent,
 ];
 
-export const coderTools = [codeInterpreter, editor, ...terminalNamespace];
+export const coderTools = [
+  codeInterpreter,
+  editor,
+  askQuestions,
+  ...terminalNamespace,
+];
+
+export const designerTools = [askQuestions];
 
 /* -------------------------------------------------------------------------- */
 /*                                   Utility                                  */

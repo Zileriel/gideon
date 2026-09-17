@@ -14,12 +14,11 @@ import {
 import type { ListSessionsOptions } from "../types/session.js";
 import OpenAI from "../integrations/openai.js";
 import speaker from "@audio/speaker";
-import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
+import { RealtimeAgent } from "@openai/agents/realtime";
 import { Scheduler } from "../integrations/scheduler.js";
 import { Notifications } from "../integrations/notifications.js";
 import { normalizeTextChunk } from "../utils/text.js";
 import { Github } from "../integrations/mcp/github.js";
-import { CoderHandoff, DesignerHandoff } from "../utils/router.js";
 import type {
   CreateMemoryOptions,
   ListMemoriesOptions,
@@ -59,7 +58,6 @@ export class Gideon {
     },
     tools,
     mcpServers: [Github.server, Powerpoint.server, Figma.server],
-    handoffs: [CoderHandoff, DesignerHandoff],
   });
 
   static readonly realtime = new RealtimeAgent<GideonContext>({

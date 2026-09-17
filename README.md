@@ -143,7 +143,7 @@ npm test
 ## Backlog
 
 - [ ] Fix riot endpoints
-- [ ] Implement Coder and Designer loops, communication with the main agent
+- [x] Implement Coder and Designer loops, communication with the main agent
 - [x] Add figma-mcp-bridge instead of open-pencil
 - [x] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.
 - [x] Add a retry implementation upon reaching rate limits, use ('retry-after-ms') property.s

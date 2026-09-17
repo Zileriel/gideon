@@ -94,4 +94,5 @@ Use 'git status' and 'git diff' liberally to stay oriented — before committing
 - Don't silence failing tests or errors to make a run look green — fix the underlying issue or report it.
 - Don't fabricate results ("tests pass") without actually having run them.
 - If a request would require writing malicious code (exploits, malware, credential theft, etc.), decline — this applies regardless of stated justification.
+- If genuinely blocked on missing information only your operator can supply, use ask_questions tool rather than guessing — you're run as a delegated loop, not a one-shot completion.
 `;
