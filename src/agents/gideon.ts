@@ -53,12 +53,14 @@ import { isAbortError } from "../utils/error.js";
 export type ApprovalPolicy = (
   interruption: RunToolApprovalItem,
 ) => Promise<"approve" | "reject"> | "approve" | "reject";
-const autoApprove: ApprovalPolicy = () => "approve";
 
-const MANUAL_APPROVAL = Symbol("gideon.manual-approval");
+const defaultAutoApproval: ApprovalPolicy = () => "approve";
+const defaultManualApproval = Symbol("gideon.manual-approval");
 
 export class Gideon {
-  static readonly manualApproval = MANUAL_APPROVAL as unknown as ApprovalPolicy;
+  static readonly autoApproval: ApprovalPolicy = defaultAutoApproval;
+  static readonly manualApproval =
+    defaultManualApproval as unknown as ApprovalPolicy;
 
   static readonly agent = new Agent<GideonContext>({
     name: "Gideon",
@@ -113,7 +115,7 @@ export class Gideon {
   static async run(
     prompt: string,
     options: Record<string, any> = {},
-    approvalPolicy: ApprovalPolicy = autoApprove,
+    approvalPolicy: ApprovalPolicy = Gideon.autoApproval,
   ): Promise<GideonRunHandle> {
     const controller = new AbortController();
 
@@ -188,7 +190,7 @@ export class Gideon {
     ): Promise<"approve" | "reject"> => {
       emit({ type: "interruption", interruption });
 
-      if ((approvalPolicy as unknown) === MANUAL_APPROVAL) {
+      if ((approvalPolicy as unknown) === Gideon.manualApproval) {
         return new Promise((resolve) =>
           pendingApprovals.set(interruption, resolve),
         );
@@ -335,6 +337,7 @@ export class Gideon {
       const run = await this.run(
         task.prompt,
         session ? { session } : undefined,
+        this.autoApproval,
       );
 
       let output = "";
