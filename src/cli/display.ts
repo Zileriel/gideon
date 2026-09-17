@@ -27,6 +27,10 @@ export class Console {
     });
   }
 
+  getSubAgentPrefix(label: string) {
+    return chalk.blue(`[${label}]`);
+  }
+
   dispose(): void {
     this.unsubscribeLog?.();
   }

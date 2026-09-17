@@ -142,7 +142,6 @@ npm test
 
 ## Backlog
 
-- [ ] Fix riot endpoints
 - [x] Implement Coder and Designer loops, communication with the main agent
 - [x] Add figma-mcp-bridge instead of open-pencil
 - [x] Implement interruption handling 'ask_questions' tool with 'onQuestion' callback subscription from Gideon class.

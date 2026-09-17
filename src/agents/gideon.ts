@@ -38,6 +38,11 @@ import { Powerpoint } from "../integrations/mcp/powerpoint.js";
 import { Logger } from "../utils/logger.js";
 import { GideonCall } from "./realtime.js";
 import { Figma } from "../integrations/mcp/figma.js";
+import { SubAgentEvents } from "../utils/subAgentEvents.js";
+import type {
+  SubAgentEvent,
+  SubAgentEventListener,
+} from "../types/subagent.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -327,6 +332,13 @@ export class Gideon {
     questions: QuestionRequest[],
   ): Promise<QuestionAnswer[]> {
     return await Questions.ask(questions);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /*                              Sub-Agent Events                              */
+  /* -------------------------------------------------------------------------- */
+  static onSubAgentEvent(listener: SubAgentEventListener): () => void {
+    return SubAgentEvents.subscribe(listener);
   }
 
   /* -------------------------------------------------------------------------- */

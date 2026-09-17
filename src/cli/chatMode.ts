@@ -107,6 +107,36 @@ export async function runChat(
     return answers;
   });
 
+  let openSubAgentRuns = 0;
+
+  const unsubscribeSubAgents = Gideon.onSubAgentEvent((event) => {
+    const prefix = display.getSubAgentPrefix(event.agent);
+
+    switch (event.type) {
+      case "started":
+        openSubAgentRuns += 1;
+        break;
+
+      case "reasoning":
+        Activity.update(`${event.delta}`);
+        break;
+
+      case "text":
+        display.stopGideonSpinner();
+        display.write(`${prefix} ${event.delta}`);
+        break;
+
+      case "completed":
+        openSubAgentRuns = Math.max(0, openSubAgentRuns - 1);
+        break;
+
+      case "error":
+        openSubAgentRuns = Math.max(0, openSubAgentRuns - 1);
+        Logger.error(prefix, openaiError(event.error));
+        break;
+    }
+  });
+
   try {
     while (!cancelled) {
       const { promise, close } = readLine();
@@ -168,6 +198,7 @@ export async function runChat(
     }
   } finally {
     unsubscribeQuestions();
+    unsubscribeSubAgents();
     unregisterActiveSession();
   }
 }
