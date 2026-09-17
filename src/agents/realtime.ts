@@ -6,6 +6,7 @@ import { Logger } from "../utils/logger.js";
 import { isRateLimitError, openaiError } from "../utils/error.js";
 import type { GideonContext } from "../types/context.js";
 import type { RealtimeAgent } from "@openai/agents/realtime";
+import type { SubAgentJob } from "../sub-agents/subAgentJobs.js";
 
 const ECHO_GUARD_MS = 250;
 
@@ -120,6 +121,19 @@ export class GideonCall extends EventEmitter {
 
   addImage(image: string): void {
     (this.session as any)?.addImage?.(image);
+  }
+
+  async announceBackgroundJob(job: SubAgentJob): Promise<void> {
+    if (!this.session || this.ended) return;
+
+    const summary =
+      job.status === "completed"
+        ? `${job.agent} just finished the background task you delegated (job ${job.runId}). Result: ${job.output}`
+        : `${job.agent}'s background task (job ${job.runId}) failed: ${job.error}`;
+
+    this.session.sendMessage(
+      `[Background task update — not from the user] ${summary}`,
+    );
   }
 
   async end(): Promise<void> {

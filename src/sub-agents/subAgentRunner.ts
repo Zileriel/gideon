@@ -5,7 +5,7 @@ import {
 } from "@openai/agents";
 import { randomUUID } from "node:crypto";
 import { Activity } from "../utils/activity.js";
-import { SubAgentEvents } from "../utils/subAgentEvents.js";
+import { SubAgentEvents } from "./subAgentEvents.js";
 import { withRateLimitRetry } from "../utils/rateLimit.js";
 import { Logger } from "../utils/logger.js";
 
@@ -13,8 +13,8 @@ export async function runSubAgent(
   agent: Agent<any>,
   prompt: string,
   label: string,
+  runId: string = randomUUID(),
 ): Promise<string> {
-  const runId = randomUUID();
   SubAgentEvents.emit({ type: "started", agent: label, runId, prompt });
 
   try {

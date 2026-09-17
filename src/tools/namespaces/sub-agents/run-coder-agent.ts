@@ -1,7 +1,7 @@
 import { tool } from "@openai/agents";
 import z from "zod";
-import { Coder } from "../../agents/coder.js";
-import { runSubAgent } from "../../utils/subAgentRunner.js";
+import { Coder } from "../../../agents/coder.js";
+import { runSubAgent } from "../../../sub-agents/subAgentRunner.js";
 
 export default tool({
   name: "run_coder_agent",

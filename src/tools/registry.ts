@@ -13,9 +13,10 @@ import toolSearch from "./openai/toolSearch.js";
 import computer from "./other/computer.js";
 import editor from "./other/editor.js";
 import images from "./other/images.js";
-import runCoderAgent from "./other/runCoderAgent.js";
-import runDesignerAgent from "./other/runDesignerAgent.js";
 import askQuestions from "./other/ask-questions.js";
+import checkSubagentJob from "./namespaces/sub-agents/check-subagent-job.js";
+import runCoderAgent from "./namespaces/sub-agents/run-coder-agent.js";
+import runDesignerAgent from "./namespaces/sub-agents/run-designer-agent.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                 Namespaces                                 */
@@ -32,6 +33,8 @@ import { schedulerNamespace } from "./namespaces/registry.js";
 import { invoiceNamespace } from "./namespaces/registry.js";
 import { riotNamespace } from "./namespaces/registry.js";
 import { memoryNamespace } from "./namespaces/registry.js";
+import startCoderAgent from "./namespaces/sub-agents/start-coder-agent.js";
+import startDesignerAgent from "./namespaces/sub-agents/start-designer-agent.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
@@ -48,6 +51,8 @@ export const tools = [
   computer,
   editor,
   askQuestions,
+
+  checkSubagentJob,
   runCoderAgent,
   runDesignerAgent,
 
@@ -74,8 +79,9 @@ export const realtimeTools = [
   ...planningNamespace,
 
   images,
-  runCoderAgent,
-  runDesignerAgent,
+  checkSubagentJob,
+  startCoderAgent,
+  startDesignerAgent,
 ];
 
 export const coderTools = [

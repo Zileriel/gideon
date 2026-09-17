@@ -38,11 +38,9 @@ import { Powerpoint } from "../integrations/mcp/powerpoint.js";
 import { Logger } from "../utils/logger.js";
 import { GideonCall } from "./realtime.js";
 import { Figma } from "../integrations/mcp/figma.js";
-import { SubAgentEvents } from "../utils/subAgentEvents.js";
-import type {
-  SubAgentEvent,
-  SubAgentEventListener,
-} from "../types/subagent.js";
+import { SubAgentEvents } from "../sub-agents/subAgentEvents.js";
+import type { SubAgentEventListener } from "../types/subagent.js";
+import { SubAgentJobs } from "../sub-agents/subAgentJobs.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -257,6 +255,20 @@ export class Gideon {
     const call = new GideonCall(this.realtime, context, () =>
       this.waitForAudio(),
     );
+
+    const unsubscribe = SubAgentJobs.onCompletion((job) => {
+      void call
+        .announceBackgroundJob(job)
+        .catch((error) =>
+          Logger.error(
+            "call.subagent",
+            "Failed to announce background job",
+            error,
+          ),
+        );
+    });
+    call.once("ended", unsubscribe);
+
     await call.connect();
     return call;
   }

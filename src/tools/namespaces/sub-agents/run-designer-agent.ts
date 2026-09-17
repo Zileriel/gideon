@@ -1,7 +1,7 @@
 import { tool } from "@openai/agents";
 import z from "zod";
-import { Designer } from "../../agents/designer.js";
-import { runSubAgent } from "../../utils/subAgentRunner.js";
+import { Designer } from "../../../agents/designer.js";
+import { runSubAgent } from "../../../sub-agents/subAgentRunner.js";
 
 export default tool({
   name: "run_designer_agent",
