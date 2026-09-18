@@ -115,7 +115,7 @@ export class Gideon {
   static async run(
     prompt: string,
     options: Record<string, any> = {},
-    approvalPolicy: ApprovalPolicy = Gideon.autoApproval,
+    approvalPolicy: ApprovalPolicy = Gideon.manualApproval,
   ): Promise<GideonRunHandle> {
     const controller = new AbortController();
 
