@@ -12,6 +12,8 @@ import { Powerpoint } from "../integrations/mcp/powerpoint.js";
 import { Logger } from "../utils/logger.js";
 import ora from "ora";
 import { Figma } from "../integrations/mcp/figma.js";
+import { Coder } from "../agents/coder.js";
+import { Designer } from "../agents/designer.js";
 
 setTracingDisabled(true);
 Logger.configureFileLogging();
@@ -47,9 +49,13 @@ export async function main() {
   console.log(HELP);
 
   const servers = [
-    { name: "GitHub", connect: () => Github.connect() },
-    { name: "Figma", connect: () => Figma.connect() },
-    { name: "PowerPoint", connect: () => Powerpoint.connect() },
+    { name: "GitHub", connect: () => Github.connect(), server: Github.server },
+    { name: "Figma", connect: () => Figma.connect(), server: Figma.server },
+    {
+      name: "PowerPoint",
+      connect: () => Powerpoint.connect(),
+      server: Powerpoint.server,
+    },
   ];
 
   const spinner = ora("Connecting to MCP servers...").start();
@@ -72,6 +78,18 @@ export async function main() {
     : spinner.warn(
         `Connected: ${connected.join(", ") || "none"} (failed: ${failed.join(", ")})\n`,
       );
+
+  const failedServers = servers
+    .filter((s) => failed.includes(s.name))
+    .map((s) => s.server);
+
+  if (failedServers.length > 0) {
+    for (const agent of [Gideon.agent, Gideon.realtime, Coder, Designer]) {
+      agent.mcpServers = (agent.mcpServers ?? []).filter(
+        (s) => !failedServers.includes(s as any),
+      );
+    }
+  }
 
   Gideon.startScheduler();
 

@@ -2,12 +2,14 @@ import { tool } from "@openai/agents";
 import { stat } from "fs/promises";
 import { z } from "zod";
 import { Terminal, TerminalManager } from "../../../integrations/shell.js";
+import { SHELL_NEEDS_APPROVAL } from "../../../config.js";
 
 export default tool({
   name: "run_in_terminal",
   description:
     "Run a shell command either synchronously or asynchronously. In sync mode, it waits for completion and returns the output plus exit code. In async mode, it starts a background terminal and returns a terminal ID for later output/input control.",
 
+  needsApproval: SHELL_NEEDS_APPROVAL,
   parameters: z.object({
     command: z.string().describe("The shell command to execute."),
     workingDirectory: z
