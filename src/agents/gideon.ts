@@ -45,6 +45,7 @@ import { SubAgentJobs } from "../sub-agents/subAgentJobs.js";
 import { EventEmitter } from "node:events";
 import type { GideonRunEvent, GideonRunHandle } from "../types/run.js";
 import { isAbortError } from "../utils/error.js";
+import { Godot } from "../integrations/mcp/godot.js";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Gideon                                   */
@@ -70,14 +71,14 @@ export class Gideon {
       reasoning: { effort: "low", summary: "concise" },
     },
     tools,
-    mcpServers: [Github.server, Powerpoint.server, Figma.server],
+    mcpServers: [Github.server, Powerpoint.server, Figma.server, Godot.server],
   });
 
   static readonly realtime = new RealtimeAgent<GideonContext>({
     name: "Gideon",
     instructions: GIDEON_INSTRUCTIONS,
     tools: realtimeTools,
-    mcpServers: [Github.server, Powerpoint.server, Figma.server],
+    mcpServers: [Github.server, Powerpoint.server, Figma.server, Godot.server],
   });
 
   static readonly commands = new Map<string, string>();

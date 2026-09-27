@@ -14,6 +14,7 @@ import ora from "ora";
 import { Figma } from "../integrations/mcp/figma.js";
 import { Coder } from "../agents/coder.js";
 import { Designer } from "../agents/designer.js";
+import { Godot } from "../integrations/mcp/godot.js";
 
 setTracingDisabled(true);
 Logger.configureFileLogging();
@@ -55,6 +56,11 @@ export async function main() {
       name: "PowerPoint",
       connect: () => Powerpoint.connect(),
       server: Powerpoint.server,
+    },
+    {
+      name: "Godot",
+      connect: () => Godot.connect(),
+      server: Godot.server,
     },
   ];
 

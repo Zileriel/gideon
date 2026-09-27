@@ -8,6 +8,7 @@ import { terminalNamespace } from "../tools/namespaces/registry.js";
 import askQuestions from "../tools/other/ask-questions.js";
 import editor from "../tools/other/editor.js";
 import codeInterpreter from "../tools/openai/codeInterpreter.js";
+import { Godot } from "../integrations/mcp/godot.js";
 
 const claude = aisdk(anthropic("claude-sonnet-5"));
 
@@ -16,5 +17,5 @@ export const Coder = new Agent({
   instructions: CODER_INSTRUCTIONS,
   model: OPENAI_DEFAULT_MODEL,
   tools: [codeInterpreter, editor, askQuestions, ...terminalNamespace],
-  mcpServers: [Github.server],
+  mcpServers: [Github.server, Godot.server],
 });
