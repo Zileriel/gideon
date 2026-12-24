@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { MCPServerStreamableHttp } from "@openai/agents";
 import open from "open";
+import { CREDENTIALS_DIR, DATA_DIR } from "../../utils/paths.js";
 
 /*----------------------------------------------------------------------------*/
 /*                                    Types                                   */
@@ -61,8 +62,8 @@ const DEVICE_CODE_URL = "https://github.com/login/device/code";
 const ACCESS_TOKEN_URL = "https://github.com/login/oauth/access_token";
 const USER_AGENT = "Gideon";
 
-const CREDENTIALS_PATH = path.resolve(process.cwd(), "credentials/github.json");
-const TOKEN_PATH = path.resolve(process.cwd(), "data/github-token.json");
+const CREDENTIALS_PATH = path.join(CREDENTIALS_DIR, "github.json");
+const TOKEN_PATH = path.join(DATA_DIR, "github-token.json");
 
 /*----------------------------------------------------------------------------*/
 /*                                    Github                                  */

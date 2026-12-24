@@ -1,10 +1,8 @@
 import { MCPServerStdio } from "@openai/agents";
 import path from "node:path";
+import { RESOURCES_DIR } from "../../utils/paths.js";
 
-const POWERPOINT_MCP = path.resolve(
-  process.cwd(),
-  "resources/mcp/powerpoint-server.cmd",
-);
+const POWERPOINT_MCP = path.join(RESOURCES_DIR, "mcp", "powerpoint-server.cmd");
 
 export class Powerpoint {
   private static _server: MCPServerStdio | null = null;

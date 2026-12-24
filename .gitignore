@@ -144,5 +144,4 @@ dist
 *.db-wal
 
 credentials/
-data/gmail-token.json
-data/github-token.json
+data/

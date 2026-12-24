@@ -2,30 +2,15 @@ import { tool } from "@openai/agents";
 import { z } from "zod";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { ASSETS_DIR, DATA_DIR } from "../../../utils/paths.js";
 import * as cheerio from "cheerio";
 import { INVOICES_PATH } from "../../../config.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const TEMPLATE_PATH = path.join(ASSETS_DIR, "invoices", "invoice.html");
 
-const PROJECT_ROOT = path.resolve(__dirname, "../../../../");
+const LOGO_PATH = path.join(ASSETS_DIR, "images", "hestiq-logo.svg");
 
-const TEMPLATE_PATH = path.join(
-  PROJECT_ROOT,
-  "assets",
-  "invoices",
-  "invoice.html",
-);
-
-const LOGO_PATH = path.join(
-  PROJECT_ROOT,
-  "assets",
-  "images",
-  "hestiq-logo.svg",
-);
-
-const COUNTER_PATH = path.join(PROJECT_ROOT, "data", "invoice-counter.json");
+const COUNTER_PATH = path.join(DATA_DIR, "invoice-counter.json");
 
 function getNextInvoiceNumber(): number {
   fs.mkdirSync(path.dirname(COUNTER_PATH), { recursive: true });

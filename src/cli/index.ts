@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import "dotenv/config";
+import "../utils/load-env.js";
 import chalk from "chalk";
 import { pathToFileURL } from "node:url";
 import { setTracingDisabled } from "@openai/agents";
@@ -115,9 +115,10 @@ export async function main() {
 }
 
 async function shutdown() {
-  await Github.server.close().catch(() => {});
+  await Github.close().catch(() => {});
   await Figma.close().catch(() => {});
   await Powerpoint.close().catch(() => {});
+  await Godot.close().catch(() => {});
 }
 
 const isDirectScriptRun =

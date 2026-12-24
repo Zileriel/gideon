@@ -1,4 +1,8 @@
 import { MCPServerStdio } from "@openai/agents";
+import path from "node:path";
+import { PACKAGE_ROOT } from "../../utils/paths.js";
+
+const GODOT_MCP = path.join(PACKAGE_ROOT, "resources/mcp/godot-server.cmd");
 
 export class Godot {
   private static _server?: MCPServerStdio;
@@ -7,12 +11,11 @@ export class Godot {
     if (!this._server) {
       this._server = new MCPServerStdio({
         name: "Godot",
-        command: "cmd",
-        args: ["/c", "npx", "-y", "@npgamedev/godot-mcp-server"],
+        fullCommand: `"${GODOT_MCP}"`,
         env: {
           GODOT_MCP_CONFIG_VERSION: "1",
           GODOT_MCP_PROJECT_PATH:
-            "C:\\Users\\MyPc\\Documents\\Godot\\Projects\\nookra",
+            process.env.GIDEON_GODOT_PROJECT_PATH ?? process.cwd(),
         },
       });
     }

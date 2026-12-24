@@ -1,10 +1,11 @@
 import { MCPServerStdio } from "@openai/agents";
 import fs from "node:fs";
 import path from "node:path";
+import { CREDENTIALS_DIR, RESOURCES_DIR } from "../../utils/paths.js";
 
-const CREDENTIALS_PATH = path.resolve(process.cwd(), "credentials/figma.json");
+const CREDENTIALS_PATH = path.join(CREDENTIALS_DIR, "figma.json");
 
-const FIGMA_MCP = path.resolve(process.cwd(), "resources/mcp/figma-server.cmd");
+const FIGMA_MCP = path.join(RESOURCES_DIR, "mcp", "figma-server.cmd");
 
 export class Figma {
   private static _server?: MCPServerStdio;
