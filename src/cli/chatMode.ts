@@ -208,10 +208,6 @@ export async function runChat(
               else runResult.reject(event.interruption);
               display.startGideonLine();
               break;
-
-            case "error":
-              display.error(`[Chat error]: ${event.error}`);
-              break;
           }
         });
 

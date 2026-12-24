@@ -256,12 +256,13 @@ export class Gideon {
       } catch (error) {
         if (isAbortError(error)) {
           emit({ type: "cancelled" });
-        } else {
-          const message =
-            error instanceof Error ? error.message : String(error);
-          Logger.error("gideon.run", message, error);
-          emit({ type: "error", error: message });
+          return;
         }
+
+        const message = error instanceof Error ? error.message : String(error);
+
+        emit({ type: "error", error: message });
+        throw error;
       }
     })();
 
