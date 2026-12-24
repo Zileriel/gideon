@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import "../utils/load-env.js";
 import chalk from "chalk";
-import { pathToFileURL } from "node:url";
 import { setTracingDisabled } from "@openai/agents";
 import { Console } from "./display.js";
 import { mainMenu } from "./menu.js";
@@ -121,9 +120,4 @@ async function shutdown() {
   await Godot.close().catch(() => {});
 }
 
-const isDirectScriptRun =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (isDirectScriptRun) {
-  await main();
-}
+await main();

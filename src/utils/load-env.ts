@@ -4,4 +4,5 @@ import { GIDEON_HOME } from "./paths.js";
 
 dotenv.config({
   path: path.join(GIDEON_HOME, ".env"),
+  quiet: true,
 });

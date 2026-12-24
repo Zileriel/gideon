@@ -11,7 +11,7 @@ export class Godot {
     if (!this._server) {
       this._server = new MCPServerStdio({
         name: "Godot",
-        fullCommand: `"${GODOT_MCP}"`,
+        fullCommand: GODOT_MCP,
         env: {
           GODOT_MCP_CONFIG_VERSION: "1",
           GODOT_MCP_PROJECT_PATH:
