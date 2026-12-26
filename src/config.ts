@@ -6,7 +6,7 @@ import path from "node:path";
 /* -------------------------------------------------------------------------- */
 
 /* --------------------------------- Openai --------------------------------- */
-export const OPENAI_DEFAULT_MODEL = "gpt-5.6-luna";
+export const OPENAI_DEFAULT_MODEL = "gpt-6-luna";
 export const IMAGE_GENERATION_MODEL = "gpt-image-2.5-flare";
 export const ROUTER_MODEL = "gpt-5-nano";
 
